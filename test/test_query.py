@@ -53,8 +53,10 @@ def test_get_products_returns_correct_products(mock_db):
 
 
 def test_get_user_average_correctly_calculates_average_one_puchase(mock_db):
-    assert get_user_average_spend(10) == 101.0
+    expected = {"user": 10, "average_spend": 101.00}
+    assert get_user_average_spend(10) == expected
 
 
 def test_get_user_average_correctly_calculates_average(mock_db):
-    assert get_user_average_spend(8) == 685.67
+    expected = {"user": 8, "average_spend": 685.67}
+    assert get_user_average_spend(8) == expected
