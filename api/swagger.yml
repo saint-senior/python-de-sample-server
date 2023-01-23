@@ -7,6 +7,19 @@ info:
 servers:
   - url: "/api"
 
+components:
+  schemas:
+    Category:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
 paths:
   /categories:
     get:
@@ -17,4 +30,4 @@ paths:
       responses:
         "200":
           description: "Successfully read Categories"
-  
+
