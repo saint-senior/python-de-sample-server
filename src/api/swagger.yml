@@ -30,4 +30,12 @@ paths:
       responses:
         "200":
           description: "Successfully read Categories"
-
+  /products:
+    get:
+      operationId: "query.get_products"
+      tags:
+        - "Products"
+      summary: "Get the list of all Products"
+      responses:
+        "200":
+          description: "Successfully read Products"
