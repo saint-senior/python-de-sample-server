@@ -1,10 +1,11 @@
 from flask import render_template
 import connexion
 
-PORT=8000
+PORT = 8000
 
 app = connexion.App(__name__, specification_dir="./")
 app.add_api('swagger.yml')
+
 
 @app.route('/healthcheck')
 def healthcheck():
