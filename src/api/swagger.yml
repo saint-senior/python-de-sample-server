@@ -29,6 +29,41 @@ components:
         category: 
           type: string
 
+  parameters:
+    UserParam:
+      in: path 
+      name: user_id
+      required: true
+      schema: 
+        type: integer
+        minimum: 1
+      description: "The User Id"
+    ProductParam:
+      in: path 
+      name: product_id
+      required: true
+      schema: 
+        type: integer
+        minimum: 1
+      description: "The Product Id"
+    DateFromParam:
+      in: query 
+      name: date_from
+      required: true
+      schema:
+        type: string
+        format: date
+      description: "The earliest date, in the format YYYY-MM-DD"
+    DateToParam:
+      in: query 
+      name: date_to
+      required: true
+      schema:
+        type: string
+        format: date
+      description: "The latest date, in the format YYYY-MM-DD"
+
+
 paths:
   /categories:
     get:
@@ -48,12 +83,58 @@ paths:
       responses:
         "200":
           description: "Successfully read Products"
-  /user/{user_id}/average_purchase:
+  /products/{product_id}: 
     get:
-      operationId: "query.get_user_average_spend"
+      parameters:
+        - $ref: '#/components/parameters/ProductParam'
+      operationId: "query.get_product"
+      tags:
+        - "Product"
+      summary: "Get details of single product"
+      responses:
+        "200":
+          description: "Successfully read Product details"
+  /users:
+    get: 
+      operationId: "query.get_users"
+      tags:
+        - "Users"
+      summary: "Get details of all Users"
+      responses:
+        "200":
+          description: "Successfully read Users"
+  /users/{user_id}/sales/latest:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/UserParam'
+      operationId: "query.get_user_sales_latest"
+      tags:
+        - "User Latest"
+      summary: "Returns User's latest sales (up to five)"
+      responses:
+        "200":
+          description: "Successfully returned User's latest sales"
+  /users/{user_id}/sales:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/UserParam'
+        - $ref: '#/components/parameters/DateFromParam'
+        - $ref: '#/components/parameters/DateToParam'
+      operationId: "query.get_user_sales"
       tags:
         - "User Average"
       summary: "Computes and returns user's average spend"
       responses:
         "200":
           description: "Successfully returned user average spend"
+  /users/{user_id}/average_purchase:
+    get:
+      parameters:
+        - $ref: '#/components/parameters/UserParam'
+      operationId: "query.get_user_average_spend"
+      tags:
+        - "User Average"
+      summary: "Computes and returns User's average spend"
+      responses:
+        "200":
+          description: "Successfully returned User average spend"

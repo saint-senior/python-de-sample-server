@@ -35,3 +35,27 @@ def get_user_average_spend(user_id):
         total += spend
         count += 1
     return round(total / count, 2)
+
+
+def get_product(product_id):
+    return {
+        "status": 200
+    }
+
+
+def get_users():
+    return {
+        "status": 200
+    }
+
+
+def get_user_sales(user_id, date_from, date_to):
+    return {
+        "status": 200
+    }
+
+
+def get_user_sales_latest(user_id):
+    return {
+        "status": 200
+    }
