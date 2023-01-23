@@ -1,0 +1,20 @@
+openapi: 3.0.0
+info:
+  title: "NC Tech Test REST API"
+  description: "REST API with some extremely useless endpoints"
+  version: "1.0.0"
+
+servers:
+  - url: "/api"
+
+paths:
+  /categories:
+    get:
+      operationId: "routes.get_categories"
+      tags:
+        - "Categories"
+      summary: "Get the list of all product Categories"
+      responses:
+        "200":
+          description: "Successfully read Categories"
+  
