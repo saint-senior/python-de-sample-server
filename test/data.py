@@ -39,6 +39,16 @@ DUMMY_DB = {
             "id": 4,
             "buyerId": 8,
             "productId": 7
+        },
+        {
+            "id": 7,
+            "buyerId": 8,
+            "productId": 5
+        },
+        {
+            "id": 9,
+            "buyerId": 8,
+            "productId": 7
         }
     ],
     "users": [

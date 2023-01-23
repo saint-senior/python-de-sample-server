@@ -48,3 +48,12 @@ paths:
       responses:
         "200":
           description: "Successfully read Products"
+  /user/{user_id}/average_purchase:
+    get:
+      operationId: "query.get_user_average_spend"
+      tags:
+        - "User Average"
+      summary: "Computes and returns user's average spend"
+      responses:
+        "200":
+          description: "Successfully returned user average spend"

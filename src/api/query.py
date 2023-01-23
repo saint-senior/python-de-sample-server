@@ -22,3 +22,16 @@ def construct_product(raw_product):
         "id": raw_product['id'],
         "title": raw_product['title']
     }
+
+
+def get_user_average_spend(user_id):
+    sales = [s for s in db['sales'] if s['buyerId'] == int(user_id)]
+    spends = [p['cost']
+              for s in sales for p in db['products']
+              if s['productId'] == p['id']]
+    total = 0
+    count = 0
+    for spend in spends:
+        total += spend
+        count += 1
+    return round(total / count, 2)

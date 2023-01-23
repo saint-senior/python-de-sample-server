@@ -1,5 +1,8 @@
 from flask import render_template
 import connexion
+import logging
+
+logging.basicConfig(level=logging.DEBUG)
 
 PORT = 8000
 
