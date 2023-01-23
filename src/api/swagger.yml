@@ -9,15 +9,24 @@ servers:
 
 components:
   schemas:
-    Category:
+    Product:
       type: object
       required:
         - id
-        - name
+        - title
+        - description
+        - cost 
+        - category
       properties:
         id:
           type: integer
-        name:
+        title:
+          type: string
+        description: 
+          type: string
+        cost: 
+          type: number
+        category: 
           type: string
 
 paths:
