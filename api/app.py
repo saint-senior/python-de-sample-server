@@ -1,12 +1,16 @@
-from flask import Flask, render_template
+from flask import render_template
+import connexion
 
-app = Flask(__name__)
+PORT=8000
+
+app = connexion.App(__name__, specification_dir="./")
+app.add_api('swagger.yml')
 
 @app.route('/healthcheck')
 def healthcheck():
     return {
         'Status': 200,
-        'State': 'Server is responding on Port 5000'
+        'State': f'Server is responding on Port {PORT}'
     }
 
 
@@ -16,4 +20,4 @@ def home():
 
 
 if __name__ == '__main__':
-    app.run(host="0.0.0.0", port=8000, debug=True)
+    app.run(host="0.0.0.0", port=PORT, debug=True)

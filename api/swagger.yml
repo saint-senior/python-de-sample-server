@@ -10,7 +10,7 @@ servers:
 paths:
   /categories:
     get:
-      operationId: "routes.get_categories"
+      operationId: "query.get_categories"
       tags:
         - "Categories"
       summary: "Get the list of all product Categories"
