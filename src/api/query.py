@@ -1,8 +1,46 @@
 from src.data.data_source import db
+from pg8000.native import Connection, Error, DatabaseError
+from src.data.sql import query_strings
+import os
+
+
+class DBConnectionException(Exception):
+    
+    def __init__(self, e):
+        """Initialise with provided error message."""
+        self.message = str(e)
+        super().__init__(self.message)
+
+
+def get_db_connection():
+    try:
+        DB_HOST = os.environ['DB_HOST']
+        DB_PORT = os.environ['DB_PORT']
+        DB_USER = os.environ['DB_USER']
+        DB_PASSWORD = os.environ['DB_PASSWORD']
+        DB_DB = os.environ['DB_DB']
+        return Connection(
+            host=DB_HOST,
+            user=DB_USER,
+            port=DB_PORT,
+            password=DB_PASSWORD,
+            database=DB_DB
+        )
+    except (Error, DatabaseError) as e:
+        raise DBConnectionException(e)
 
 
 def get_categories():
-    return db['categories']
+    query = query_strings['categories']
+    try:
+        conn = get_db_connection()
+        result = conn.run(query)
+        columns = [c['name'] for c in conn.columns]
+    except DBConnectionException as e:
+        raise RuntimeError(e)
+    finally:
+        conn.close()
+    return [dict(zip(columns, r)) for r in result]
 
 
 def get_products():
