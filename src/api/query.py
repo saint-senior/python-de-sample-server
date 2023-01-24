@@ -5,7 +5,7 @@ import os
 
 
 class DBConnectionException(Exception):
-    
+
     def __init__(self, e):
         """Initialise with provided error message."""
         self.message = str(e)
@@ -44,12 +44,21 @@ def get_categories():
 
 
 def get_products():
-    products = db['products']
+    query = query_strings['products']
+    try:
+        conn = get_db_connection()
+        result = conn.run(query)
+        columns = [c['name'] for c in conn.columns]
+    except DBConnectionException as e:
+        raise RuntimeError(e)
+    finally:
+        conn.close()
+    products = [dict(zip(columns, r)) for r in result]
     return [construct_product(r) for r in products]
 
 
 def construct_product(raw_product):
-    categories = db['categories']
+    categories = get_categories()
     category_id = raw_product['categoryId']
     category_names = [d['name'] for d in categories if d['id'] == category_id]
     category_name = category_names[0]
