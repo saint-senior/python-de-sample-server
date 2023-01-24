@@ -1,4 +1,3 @@
-from src.data.data_source import db
 from pg8000.native import Connection, Error, DatabaseError
 from src.data.sql import query_strings
 import os
@@ -30,8 +29,7 @@ def get_db_connection():
         raise DBConnectionException(e)
 
 
-def get_categories():
-    query = query_strings['categories']
+def process_query(query):
     try:
         conn = get_db_connection()
         result = conn.run(query)
@@ -43,17 +41,14 @@ def get_categories():
     return [dict(zip(columns, r)) for r in result]
 
 
+def get_categories():
+    query = query_strings['categories']
+    return process_query(query)
+
+
 def get_products():
     query = query_strings['products']
-    try:
-        conn = get_db_connection()
-        result = conn.run(query)
-        columns = [c['name'] for c in conn.columns]
-    except DBConnectionException as e:
-        raise RuntimeError(e)
-    finally:
-        conn.close()
-    products = [dict(zip(columns, r)) for r in result]
+    products = process_query(query)
     return [construct_product(r) for r in products]
 
 
@@ -72,10 +67,9 @@ def construct_product(raw_product):
 
 
 def get_user_average_spend(user_id):
-    sales = [s for s in db['sales'] if s['buyerId'] == int(user_id)]
-    spends = [p['cost']
-              for s in sales for p in db['products']
-              if s['productId'] == p['id']]
+    query = query_strings['sales_average']
+    sales = process_query(query)
+    spends = [s['cost'] for s in sales]
     total = 0
     count = 0
     for spend in spends:
