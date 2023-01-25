@@ -65,6 +65,6 @@ sample_result = [
 ]
 
 
-sales_result = [
-    {'id': 1, 'productId': 1, 'cost': 1.0, 'user': '3'},
+single_sale = [
+    {'id': 1, 'productId': 1, 'cost': 101.0, 'user': '3'},
 ]

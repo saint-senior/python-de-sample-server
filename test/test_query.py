@@ -5,7 +5,7 @@ from src.api.query import get_products, get_categories, \
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import sample_data, categories_result, products_results, \
-    sample_headers, sample_result, products_expected
+    sample_headers, sample_result, products_expected, single_sale
 
 
 def db_data(query):
@@ -65,12 +65,11 @@ def test_process_query_returns_correct_dict_array():
 
 def test_process_query_works_with_parameters(mock_env):
     with patch('src.api.query.Connection', autospec=True) as mock_conn:
-        mock_inst = mock_conn()
-        mock_inst.columns = sample_headers
-        mock_inst.run.side_effect = db_data_params
+        mock_conn().columns = sample_headers
+        mock_conn().run.side_effect = db_data_params
         result = process_query('test params', param1='x')
         assert result == sample_result
-        mock_inst.run.assert_called_once_with('test params', param1='x')
+        mock_conn().run.assert_called_once_with('test params', param1='x')
 
 
 def test_get_categories_returns_categories():
@@ -88,11 +87,10 @@ def test_get_products_returns_products():
         assert result_sorted == products_expected
 
 
-@pytest.mark.skip
 def test_get_user_average_correctly_calculates_average_one_purchase():
-    # mock single return
-    expected = {"user": 10, "average_spend": 101.00}
-    assert get_user_average_spend(10) == expected
+    with patch('src.api.query.process_query', return_value=single_sale):
+        expected = {"user": 10, "average_spend": 101.00}
+        assert get_user_average_spend(10) == expected
 
 
 @pytest.mark.skip
