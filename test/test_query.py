@@ -88,9 +88,13 @@ def test_get_products_returns_products():
 
 
 def test_get_user_average_correctly_calculates_average_one_purchase():
-    with patch('src.api.query.process_query', return_value=single_sale):
+    with patch('src.api.query.process_query',
+               return_value=single_sale) as mock_process:
         expected = {"user": 10, "average_spend": 101.00}
-        assert get_user_average_spend(10) == expected
+        expected_query = query_strings['sales_average']
+        result = get_user_average_spend(10)
+        mock_process.assert_called_once_with(expected_query, user_id=10)
+        assert result == expected
 
 
 @pytest.mark.skip

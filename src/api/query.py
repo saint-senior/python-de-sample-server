@@ -68,7 +68,7 @@ def construct_product(raw_product):
 
 def get_user_average_spend(user_id):
     query = query_strings['sales_average']
-    sales = process_query(query)
+    sales = process_query(query, user_id=user_id)
     spends = [s['cost'] for s in sales]
     total = 0
     count = 0
