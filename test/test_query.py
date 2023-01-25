@@ -1,6 +1,7 @@
 import pytest
 from src.api.query import get_products, get_categories, \
-    get_user_average_spend, process_query, get_db_connection
+    get_user_average_spend, process_query, get_db_connection, \
+        DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import sample_data, categories_result, products_results, \
@@ -23,29 +24,37 @@ def db_data_params(query, **params):
         return sample_data
     return []
 
-# test get db returns connection
-# test get db raises error if db error
 
-
-@patch('src.api.query.Connection', spec=Connection)
-def test_get_db_creates_connection(mock_conn):
-    mock_env = {
+@pytest.fixture
+def mock_env():
+    env_vars = {
         'DB_HOST': 'abc',
         'DB_PORT': '5432',
         'DB_USER': 'def',
         'DB_PASSWORD': 'password',
         'DB_DB': 'db'
     }
-    with patch.dict('os.environ', mock_env):
+    with patch.dict('os.environ', env_vars) as mock_env:
+        yield mock_env
+
+# test get db raises error if db error
+
+
+@patch('src.api.query.Connection', spec=Connection)
+def test_get_db_creates_connection(mock_conn, mock_env):
+    get_db_connection()
+    print(mock_conn.call_args)
+    mock_conn.assert_called_with(
+        host='abc',
+        user='def',
+        port='5432',
+        password='password',
+        database='db'
+    )
+
+def test_get_db_raises_error_on_incorrect_connection(mock_env):
+    with pytest.raises(DBConnectionException):
         get_db_connection()
-        print(mock_conn.call_args)
-        mock_conn.assert_called_with(
-            host='abc',
-            user='def',
-            port='5432',
-            password='password',
-            database='db'
-        )
 
 
 def test_process_query_returns_correct_dict_array():
