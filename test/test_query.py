@@ -1,12 +1,11 @@
 import pytest
 from src.api.query import get_products, get_categories, \
     get_user_average_spend, process_query, get_db_connection, \
-        DBConnectionException
+    DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import sample_data, categories_result, products_results, \
     sample_headers, sample_result, products_expected
-from pg8000.native import Connection
 
 
 def db_data(query):
@@ -37,10 +36,8 @@ def mock_env():
     with patch.dict('os.environ', env_vars) as mock_env:
         yield mock_env
 
-# test get db raises error if db error
 
-
-@patch('src.api.query.Connection', spec=Connection)
+@patch('src.api.query.Connection', autospec=True)
 def test_get_db_creates_connection(mock_conn, mock_env):
     get_db_connection()
     print(mock_conn.call_args)
@@ -51,6 +48,7 @@ def test_get_db_creates_connection(mock_conn, mock_env):
         password='password',
         database='db'
     )
+
 
 def test_get_db_raises_error_on_incorrect_connection(mock_env):
     with pytest.raises(DBConnectionException):
@@ -65,13 +63,14 @@ def test_process_query_returns_correct_dict_array():
         assert result == sample_result
 
 
-def test_process_query_works_with_parameters():
-    with patch('src.api.query.get_db_connection') as mock_conn:
-        mock_conn().run.side_effect = db_data_params
-        mock_conn().columns = sample_headers
+def test_process_query_works_with_parameters(mock_env):
+    with patch('src.api.query.Connection', autospec=True) as mock_conn:
+        mock_inst = mock_conn()
+        mock_inst.columns = sample_headers
+        mock_inst.run.side_effect = db_data_params
         result = process_query('test params', param1='x')
-        # test called with param
         assert result == sample_result
+        mock_inst.run.assert_called_once_with('test params', param1='x')
 
 
 def test_get_categories_returns_categories():

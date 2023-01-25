@@ -32,7 +32,7 @@ def get_db_connection():
 def process_query(query, **kwargs):
     try:
         conn = get_db_connection()
-        result = conn.run(query)
+        result = conn.run(query, **kwargs)
         columns = [c['name'] for c in conn.columns]
     except DBConnectionException as e:
         raise RuntimeError(e)
