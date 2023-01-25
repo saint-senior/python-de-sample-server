@@ -6,7 +6,7 @@ sales_average_sql = """select
 from sales s
 inner join products p on s."productId" = p.id
 inner join users u on s."buyerId" = u.id
-where u.id = 10;"""
+where u.id = :user_id;"""
 
 query_strings = {
     "categories": "SELECT * from categories;",

@@ -1,10 +1,11 @@
 import pytest
 from src.api.query import get_products, get_categories, \
-    get_user_average_spend, process_query
+    get_user_average_spend, process_query, get_db_connection
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import sample_data, categories_result, products_results, \
     sample_headers, sample_result, products_expected
+from pg8000.native import Connection
 
 
 def db_data(query):
@@ -17,11 +18,50 @@ def db_data(query):
     return []
 
 
+def db_data_params(query, **params):
+    if query == 'test params':
+        return sample_data
+    return []
+
+# test get db returns connection
+# test get db raises error if db error
+
+
+@patch('src.api.query.Connection', spec=Connection)
+def test_get_db_creates_connection(mock_conn):
+    mock_env = {
+        'DB_HOST': 'abc',
+        'DB_PORT': '5432',
+        'DB_USER': 'def',
+        'DB_PASSWORD': 'password',
+        'DB_DB': 'db'
+    }
+    with patch.dict('os.environ', mock_env):
+        get_db_connection()
+        print(mock_conn.call_args)
+        mock_conn.assert_called_with(
+            host='abc',
+            user='def',
+            port='5432',
+            password='password',
+            database='db'
+        )
+
+
 def test_process_query_returns_correct_dict_array():
     with patch('src.api.query.get_db_connection') as mock_conn:
         mock_conn().run.side_effect = db_data
         mock_conn().columns = sample_headers
         result = process_query('test query')
+        assert result == sample_result
+
+
+def test_process_query_works_with_parameters():
+    with patch('src.api.query.get_db_connection') as mock_conn:
+        mock_conn().run.side_effect = db_data_params
+        mock_conn().columns = sample_headers
+        result = process_query('test params', param1='x')
+        # test called with param
         assert result == sample_result
 
 
@@ -42,11 +82,13 @@ def test_get_products_returns_products():
 
 @pytest.mark.skip
 def test_get_user_average_correctly_calculates_average_one_purchase():
+    # mock single return
     expected = {"user": 10, "average_spend": 101.00}
     assert get_user_average_spend(10) == expected
 
 
 @pytest.mark.skip
 def test_get_user_average_correctly_calculates_average(mock_db):
+    # mock multiple return
     expected = {"user": 8, "average_spend": 685.67}
     assert get_user_average_spend(8) == expected

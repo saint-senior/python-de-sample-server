@@ -63,3 +63,8 @@ sample_result = [
         "col3": 'f'
     }
 ]
+
+
+sales_result = [
+    {'id': 1, 'productId': 1, 'cost': 1.0, 'user': '3'},
+]

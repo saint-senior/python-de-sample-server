@@ -29,7 +29,7 @@ def get_db_connection():
         raise DBConnectionException(e)
 
 
-def process_query(query):
+def process_query(query, **kwargs):
     try:
         conn = get_db_connection()
         result = conn.run(query)
