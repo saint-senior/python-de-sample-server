@@ -5,7 +5,8 @@ from src.api.query import get_products, get_categories, \
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import sample_data, categories_result, products_results, \
-    sample_headers, sample_result, products_expected, single_sale
+    sample_headers, sample_result, products_expected, single_sale, \
+    multiple_sales
 
 
 def db_data(query):
@@ -97,8 +98,8 @@ def test_get_user_average_correctly_calculates_average_one_purchase():
         assert result == expected
 
 
-@pytest.mark.skip
-def test_get_user_average_correctly_calculates_average(mock_db):
-    # mock multiple return
-    expected = {"user": 8, "average_spend": 685.67}
-    assert get_user_average_spend(8) == expected
+def test_get_user_average_correctly_calculates_average():
+    with patch('src.api.query.process_query',
+               return_value=multiple_sales):
+        expected = {"user": 10, "average_spend": 95.67}
+        assert get_user_average_spend(10) == expected

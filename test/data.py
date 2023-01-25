@@ -66,5 +66,11 @@ sample_result = [
 
 
 single_sale = [
-    {'id': 1, 'productId': 1, 'cost': 101.0, 'user': '3'},
+    {'id': 1, 'productId': 1, 'cost': 101.0, 'user': '10'}
+]
+
+multiple_sales = [
+    {'id': 1, 'productId': 1, 'cost': 125.0, 'user': '10'},
+    {'id': 1, 'productId': 1, 'cost': 65.0, 'user': '10'},
+    {'id': 1, 'productId': 1, 'cost': 97.0, 'user': '10'}
 ]
