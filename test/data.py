@@ -1,3 +1,4 @@
+"""Data for test cases."""
 categories_result = [
     {
         "id": 1,

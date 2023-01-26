@@ -127,7 +127,7 @@ paths:
       responses:
         "200":
           description: "Successfully returned user average spend"
-  /users/{user_id}/average_purchase:
+  /users/{user_id}/average_spend:
     get:
       parameters:
         - $ref: '#/components/parameters/UserParam'
