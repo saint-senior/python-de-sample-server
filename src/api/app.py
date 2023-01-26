@@ -1,26 +1,15 @@
-from flask import render_template
 import connexion
 import logging
+from dotenv import load_dotenv
 
 logging.basicConfig(level=logging.DEBUG)
+
+load_dotenv()
 
 PORT = 8000
 
 app = connexion.App(__name__, specification_dir="./")
 app.add_api('swagger.yml')
-
-
-@app.route('/healthcheck')
-def healthcheck():
-    return {
-        'Status': 200,
-        'State': f'Server is responding on Port {PORT}'
-    }
-
-
-@app.route("/")
-def home():
-    return render_template("home.html")
 
 
 if __name__ == '__main__':
