@@ -177,8 +177,8 @@ def get_user_average_spend(user_id):
 
 def get_product(product_id):
     """Gets details of specific product - NOT IMPLEMENTED.
-    
-    Returns details of specific product. If no such product, 
+
+    Returns details of specific product. If no such product,
     returns error response.
 
     Args:
