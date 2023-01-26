@@ -20,6 +20,7 @@ Functions:
 
 """
 from pg8000.native import Connection, Error, DatabaseError
+from flask import jsonify
 from src.data.sql import query_strings
 import os
 
@@ -73,12 +74,12 @@ def process_query(query, **kwargs):
         kwargs: a tuple of SQL parameters e.g. user_id=3
 
     Returns:
-        (list[dict]) a data structure containing query results.
+        (Response) a response containing jsonified query results.
 
         Example:
         [
-            {'category_id': 3, 'category_name': 'Books'},
-            {'category_id': 7, 'category_name': 'Movies'}
+            {"category_id": 3, "category_name": "Books"},
+            {"category_id": 7, "category_name": "Movies"}
         ]
 
     Raises:
@@ -92,7 +93,9 @@ def process_query(query, **kwargs):
         raise RuntimeError(e)
     finally:
         conn.close()
-    return [dict(zip(columns, r)) for r in result]
+    result_sorted = \
+        sorted(result, key=lambda r: r['id']) if 'id' in result[0] else result
+    return jsonify([dict(zip(columns, r)) for r in result_sorted])
 
 
 def get_categories():
@@ -101,7 +104,7 @@ def get_categories():
     If no categories, returns empty list.
 
     Returns:
-        list(dict) Result of query.
+       (Response) Result of query.
 
         Example:
         [
@@ -125,7 +128,7 @@ def get_products():
     If no products, returns empty list.
 
     Returns:
-        list(dict) Result of query.
+        (Response) Result of query.
 
         Example:
         [
@@ -160,23 +163,23 @@ def get_user_average_spend(user_id):
         user_id (int): the id of the user.
 
     Returns:
-        dict: Result of query.
+        (Response): Result of query.
         Examples:
         {"user": 10, "average_spend": 101.00}
         {"user": 975, "query_error": "User does not exist"}
     """
     query = query_strings['sales_average']
     sales = process_query(query, user_id=user_id)
-    spends = [s['cost'] for s in sales]
+    spends = [s['cost'] for s in sales.json]
     total = 0
     count = 0
     for spend in spends:
         total += spend
         count += 1
-    return {
+    return jsonify({
         "user": user_id,
         "average_spend": round(total / count, 2)
-    }
+    })
 
 
 def get_product(product_id):
@@ -194,7 +197,7 @@ def get_users():
     empty list.
 
     Returns:
-        list(dict) Result of query.
+        (Response) Result of query.
 
         Example:
         [
@@ -228,8 +231,8 @@ def get_user_sales(user_id, date_from, date_to):
         date_to (str): date in format yyyy-mm-dd
 
     Returns:
-        (list(dict)) Result of query, or
-        (dict) Error response.
+        (Response) Result of query, or
+        (Response) Error response.
         Examples:
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
@@ -257,8 +260,8 @@ def get_user_sales_latest(user_id):
         user_id (int): valid user identifier
 
     Returns:
-        (list(dict)) Result of query, or
-        (dict) Error response.
+        (Response) Result of query, or
+        (Response) Error response.
         Examples:
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
