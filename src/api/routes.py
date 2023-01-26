@@ -138,13 +138,6 @@ def get_products():
                 "description": "Nice",
                 "cost": 101.00,
                 "category": "Movies"
-            },
-            {
-                "id": 7,
-                "title": "Sausages",
-                "description": "Tasty",
-                "cost": 978.00,
-                "category": "Baby"
             }
         ]
     """
@@ -183,7 +176,25 @@ def get_user_average_spend(user_id):
 
 
 def get_product(product_id):
-    """Gets details of specific product - NOT IMPLEMENTED."""
+    """Gets details of specific product - NOT IMPLEMENTED.
+    
+    Returns details of specific product. If no such product, 
+    returns error response.
+
+    Args:
+        product_id (int): the identifier for the product.
+    Returns:
+        (Response) Result of query.
+
+        Example:
+        {
+            "id": 5,
+            "title": "Car",
+            "description": "Nice",
+            "cost": 101.00,
+            "category": "Movies"
+        }
+    """
     return {
         "status": 200
     }
