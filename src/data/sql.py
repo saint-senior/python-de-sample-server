@@ -8,8 +8,17 @@ inner join products p on s."productId" = p.id
 inner join users u on s."buyerId" = u.id
 where u.id = :user_id;"""
 
+products_sql = """select
+p.id,
+p.title,
+p.description,
+p.cost,
+c.name as category
+from products p
+inner join categories c on p."categoryId" = c.id;"""
+
 query_strings = {
     "categories": "SELECT * from categories;",
-    "products": "SELECT * from products;",
+    "products": products_sql,
     "sales_average": sales_average_sql
 }

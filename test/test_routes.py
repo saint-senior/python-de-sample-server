@@ -4,9 +4,8 @@ from src.api.routes import get_products, get_categories, \
     DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
-from data import sample_data, categories_result, products_results, \
-    sample_headers, sample_result, products_expected, single_sale, \
-    multiple_sales
+from data import sample_data, categories_result, multiple_sales,\
+    sample_headers, sample_result, products_expected, single_sale
 
 
 def db_data(query):
@@ -15,7 +14,7 @@ def db_data(query):
     elif query == query_strings['categories']:
         return categories_result
     elif query == query_strings['products']:
-        return products_results
+        return products_expected
     return []
 
 
