@@ -88,3 +88,24 @@ multiple_sales = [
     {'id': 1, 'productId': 1, 'cost': 65.0, 'user': '10'},
     {'id': 1, 'productId': 1, 'cost': 97.0, 'user': '10'}
 ]
+
+user_sales_results = [
+    {
+		"user_id" : 7,
+		"sales_id" : 408,
+		"product_id" : 5,
+		"transaction_ts" : "2022-10-02T23:31:41.853Z",
+		"product_title" : "Bespoke Frozen Salad",
+		"cost" : 488.000000000000000000000000000000,
+		"category" : "Clothing"
+	},
+	{
+		"user_id" : 7,
+		"sales_id" : 373,
+		"product_id" : 9,
+		"transaction_ts" : "2022-10-06T11:34:50.096Z",
+		"product_title" : "Bespoke Wooden Bike",
+		"cost" : 393.000000000000000000000000000000,
+		"category" : "Garden"
+	}
+]

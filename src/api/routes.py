@@ -93,8 +93,10 @@ def process_query(query, **kwargs):
         raise RuntimeError(e)
     finally:
         conn.close()
-    result_sorted = \
-        sorted(result, key=lambda r: r['id']) if 'id' in result[0] else result
+    if result and 'id' in result:
+        result_sorted = sorted(result, key=lambda r: r['id']) 
+    else:
+        result_sorted = result
     return jsonify([dict(zip(columns, r)) for r in result_sorted])
 
 
@@ -179,7 +181,7 @@ def get_user_average_spend(user_id):
 
 
 def get_product(product_id):
-    """Gets details of specific product - NOT IMPLEMENTED.
+    """Gets details of specific product
 
     Returns details of specific product. If no such product,
     returns error response.
@@ -203,7 +205,7 @@ def get_product(product_id):
 
 
 def get_users():
-    """Gets list of all users - NOT IMPLEMENTED.
+    """Gets list of all users
 
     Returns list of users excluding important contact details,
     for example email and phone number. If no users, returns
@@ -231,7 +233,7 @@ def get_users():
 
 
 def get_user_sales(user_id, date_from, date_to):
-    """Gets sales for specific user between two dates - NOT IMPLEMENTED.
+    """Gets sales for specific user between two dates
 
     Returns error response if user does not exist. Returns
     empty list if no sales in date range. (Data is available between
@@ -256,17 +258,16 @@ def get_user_sales(user_id, date_from, date_to):
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
-    return {
-        "status": 200
-    }
+    query = query_strings['user_sales']
+    return process_query(
+        query, user_id=user_id, date_from=date_from, date_to=date_to)
 
 
 def get_user_sales_latest(user_id):
-    """Gets latest sales for user up to maximum of five - NOT IMPLEMENTED.
+    """Gets latest sales for user up to maximum of five
 
     Returns error response if user does not exist. Returns
-    empty list if no sales in date range. (Data is available between
-    1/9/2022 - 23/1/2023).
+    empty list if no sales.
 
     Args:
         user_id (int): valid user identifier
@@ -277,10 +278,10 @@ def get_user_sales_latest(user_id):
         Examples:
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
-            'Category': 'Movies', 'product_title': 'Awesome',
+            'category': 'Movies', 'product_title': 'Awesome',
             'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
-            'Category': 'Books', 'product_title': 'Wow',
+            'category': 'Books', 'product_title': 'Wow',
             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}

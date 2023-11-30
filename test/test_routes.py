@@ -1,13 +1,14 @@
 import pytest
 from src.api.routes import get_products, get_categories, \
     get_user_average_spend, process_query, get_db_connection, \
-    DBConnectionException, get_product, get_users
+    DBConnectionException, get_product, get_users, get_user_sales
 from unittest.mock import patch
 from flask import Flask, jsonify
 from src.data.sql import query_strings
 from data import sample_data, categories_result, multiple_sales,\
     sample_headers, sample_result, products_expected, single_sale, \
-    products_results, users_results
+    products_results, users_results, user_sales_results
+from dotenv import load_dotenv
 
 
 def db_data(query):
@@ -32,6 +33,8 @@ def dummy_process(query, **kwargs):
         return jsonify(result[0])
     elif query == query_strings['users']:
         return jsonify(users_results)
+    elif query == query_strings['user_sales']:
+        return jsonify(user_sales_results)
 
 
 def db_data_params(query, **params):
@@ -167,4 +170,34 @@ def test_get_user_average_correctly_calculates_average(app_context):
         assert result.json == expected
 
 
+@pytest.mark.describe('Routes')
+@pytest.mark.it('/users/:id/sales?...')
+def test_user_sales(app_context):
+    with patch('src.api.routes.process_query',
+               side_effect = dummy_process):
+        result = get_user_sales(7, '2022-10-01', '2022-11-01')
+        result_list = result.json
+        expected = 	{
+            "user_id" : 7,
+            "sales_id" : 373,
+            "product_id" : 9,
+            "transaction_ts" : "2022-10-06T11:34:50.096Z",
+            "product_title" : "Bespoke Wooden Bike",
+            "cost" : 393.000000000000000000000000000000,
+            "category" : "Garden"
+        }
+        assert len(result_list) == 2
+        assert result_list[1] == expected
+        assert result_list[0]['sales_id'] == 408
+
+
+@pytest.mark.describe('Integration tests')
+@pytest.mark.it('Empty response for sales dates out of range')
+def test_sales_dates():
+    app = Flask('IntegrationTest')
+    with app.app_context():
+        load_dotenv()
+        result = get_user_sales(7, '2023-10-01', '2023-11-01')
+        result_list = result.json
+        assert len(result_list) == 0
 
