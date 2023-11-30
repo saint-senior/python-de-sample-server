@@ -124,28 +124,28 @@ def get_categories():
     query = query_strings["categories"]
     return process_query(query)
 
+@app.get('/api/products')
+def get_products():
+    """Gets list of all products with named category.
 
-# def get_products():
-#     """Gets list of all products with named category.
+    If no products, returns empty list.
 
-#     If no products, returns empty list.
+    Returns:
+        (Response) Result of query.
 
-#     Returns:
-#         (Response) Result of query.
-
-#         Example:
-#         [
-#             {
-#                 "id": 5,
-#                 "title": "Car",
-#                 "description": "Nice",
-#                 "cost": 101.00,
-#                 "category": "Movies"
-#             }
-#         ]
-#     """
-#     query = query_strings["products"]
-#     return process_query(query)
+        Example:
+        [
+            {
+                "id": 5,
+                "title": "Car",
+                "description": "Nice",
+                "cost": 101.00,
+                "category": "Movies"
+            }
+        ]
+    """
+    query = query_strings["products"]
+    return process_query(query)
 
 
 # def get_user_average_spend(user_id):

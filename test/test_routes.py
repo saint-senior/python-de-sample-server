@@ -62,7 +62,7 @@ def db_data_params(query, **params):
     return []
 
 
-@pytest.fixture
+@pytest.fixture(scope='function')
 def client():
     return TestClient(app)
     
@@ -127,12 +127,12 @@ def test_categories(client):
         assert result.json() == categories_result
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/products")
-# def test_get_products_returns_products(client):
-#     with patch("src.api.routes.process_query", side_effect=dummy_process):
-#         result = get_products()
-#         assert result.json == products_expected
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/api/products")
+def test_get_products_returns_products(client):
+    with patch("src.api.routes.process_query", side_effect=dummy_process):
+        result = client.get('/api/products')
+        assert result.json() == products_expected
 
 
 # @pytest.mark.describe("Routes")
