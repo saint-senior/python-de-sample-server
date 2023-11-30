@@ -4,3 +4,4 @@ pytest
 pytest-testdox
 pg8000
 python-dotenv
+httpx

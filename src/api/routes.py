@@ -100,7 +100,7 @@ def process_query(query: str, **kwargs: int) -> list[dict]:
     return [dict(zip(columns, r)) for r in result_sorted]
 
 
-@app.get('/api/categories')
+@app.get("/api/categories")
 def get_categories() -> list[dict]:
     """Gets list of all product categories.
 
@@ -124,7 +124,8 @@ def get_categories() -> list[dict]:
     query = query_strings["categories"]
     return process_query(query)
 
-@app.get('/api/products')
+
+@app.get("/api/products")
 def get_products() -> list[dict]:
     """Gets list of all products with named category.
 
@@ -148,7 +149,7 @@ def get_products() -> list[dict]:
     return process_query(query)
 
 
-@app.get('/api/users/{user_id}/average_spend')
+@app.get("/api/users/{user_id}/average_spend")
 def get_user_average_spend(user_id: int) -> dict:
     """Gets average purchase value for a given user.
 
@@ -179,7 +180,7 @@ def get_user_average_spend(user_id: int) -> dict:
         return {"user": user_id, "query_error": "User does not exist"}
 
 
-@app.get('/api/products/{product_id}')
+@app.get("/api/products/{product_id}")
 def get_product(product_id: int) -> dict:
     """Gets details of specific product
 
@@ -204,7 +205,7 @@ def get_product(product_id: int) -> dict:
     return process_query(query, product_id=product_id)
 
 
-@app.get('/api/users')
+@app.get("/api/users")
 def get_users() -> list[dict]:
     """Gets list of all users
 
@@ -233,41 +234,41 @@ def get_users() -> list[dict]:
     return process_query(query)
 
 
-# def get_user_sales(user_id, date_from, date_to):
-#     """Gets sales for specific user between two dates
+def get_user_sales(user_id: int, date_from: str, date_to: str):
+    """Gets sales for specific user between two dates
 
-#     Returns error response if user does not exist. Returns
-#     empty list if no sales in date range. (Data is available between
-#     1/9/2022 - 23/1/2023).
+    Returns error response if user does not exist. Returns
+    empty list if no sales in date range. (Data is available between
+    1/9/2022 - 23/1/2023).
 
-#     Args:
-#         user_id (int): valid user identifier
-#         date_from (str): date in format yyyy-mm-dd
-#         date_to (str): date in format yyyy-mm-dd
+    Args:
+        user_id (int): valid user identifier
+        date_from (str): date in format yyyy-mm-dd
+        date_to (str): date in format yyyy-mm-dd
 
-#     Returns:
-#         (Response) Result of query, or
-#         (Response) Error response.
-#         Examples:
-#         [
-#             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
-#             'Category': 'Movies', 'product_title': 'Awesome',
-#             'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
-#             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
-#             'Category': 'Books', 'product_title': 'Wow',
-#             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
-#         ]
-#         {'user_id': 789, 'query_error': 'User does not exist'}
-#     """
-#     check_users = process_query(query_strings["users"])
-#     present = [v for c in check_users.json if (v := c["id"]) == user_id]
-#     if len(present) == 1:
-#         query = query_strings["user_sales"]
-#         return process_query(
-#             query, user_id=user_id, date_from=date_from, date_to=date_to
-#         )
-#     else:
-#         return {"user_id": user_id, "query_error": "User does not exist"}
+    Returns:
+        (Response) Result of query, or
+        (Response) Error response.
+        Examples:
+        [
+            {'user_id': 5, 'sales_id': 14, 'product_id': 14,
+            'Category': 'Movies', 'product_title': 'Awesome',
+            'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
+            {'user_id': 5, 'sales_id': 272, 'product_id': 3,
+            'Category': 'Books', 'product_title': 'Wow',
+            'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
+        ]
+        {'user_id': 789, 'query_error': 'User does not exist'}
+    """
+    check_users = process_query(query_strings["users"])
+    present = [v for c in check_users.json if (v := c["id"]) == user_id]
+    if len(present) == 1:
+        query = query_strings["user_sales"]
+        return process_query(
+            query, user_id=user_id, date_from=date_from, date_to=date_to
+        )
+    else:
+        return {"user_id": user_id, "query_error": "User does not exist"}
 
 
 # def get_user_sales_latest(user_id):

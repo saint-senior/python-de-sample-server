@@ -24,4 +24,3 @@ load_dotenv()
 PORT = 8000
 
 app = FastAPI()
-

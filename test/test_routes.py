@@ -62,10 +62,10 @@ def db_data_params(query, **params):
     return []
 
 
-@pytest.fixture(scope='function')
+@pytest.fixture(scope="function")
 def client():
     return TestClient(app)
-    
+
 
 @pytest.fixture
 def mock_env():
@@ -123,7 +123,7 @@ def test_query_parameters(mock_env, client):
 @pytest.mark.it("/api/categories")
 def test_categories(client):
     with patch("src.api.routes.process_query", side_effect=dummy_process):
-        result = client.get('/api/categories')
+        result = client.get("/api/categories")
         assert result.json() == categories_result
 
 
@@ -131,7 +131,7 @@ def test_categories(client):
 @pytest.mark.it("/api/products")
 def test_get_products_returns_products(client):
     with patch("src.api.routes.process_query", side_effect=dummy_process):
-        result = client.get('/api/products')
+        result = client.get("/api/products")
         assert result.json() == products_expected
 
 
@@ -139,7 +139,7 @@ def test_get_products_returns_products(client):
 @pytest.mark.it("/api/products/{product_id}")
 def test_products_id(client):
     with patch("src.api.routes.process_query", side_effect=dummy_process):
-        result = client.get('/api/products/7')
+        result = client.get("/api/products/7")
         assert result.json() == products_expected[1]
 
 
@@ -147,7 +147,7 @@ def test_products_id(client):
 @pytest.mark.it("/users")
 def test_users(client):
     with patch("src.api.routes.process_query", side_effect=dummy_process):
-        result = client.get('/api/users')
+        result = client.get("/api/users")
         res_list = result.json()
         assert len(res_list) == 3
         assert res_list[0]["first_name"] == "Afton"
@@ -164,7 +164,7 @@ def test_get_user_average_calculates_average_one_purchase(client):
     ) as mock_process:
         expected = {"user": 10, "average_spend": 101.00}
         expected_query = query_strings["sales_average"]
-        result = client.get('/api/users/10/average_spend')
+        result = client.get("/api/users/10/average_spend")
         mock_process.assert_called_once_with(expected_query, user_id=10)
         assert result.json() == expected
 
@@ -175,7 +175,7 @@ def test_get_user_average_correctly_calculates_average(client):
     patch_return = multiple_sales
     with patch("src.api.routes.process_query", return_value=patch_return):
         expected = {"user": 10, "average_spend": 95.67}
-        result = client.get('/api/users/10/average_spend')
+        result = client.get("/api/users/10/average_spend")
         assert result.json() == expected
 
 
