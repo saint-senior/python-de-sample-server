@@ -68,5 +68,6 @@ query_strings = {
     "product": product_id_sql,
     "sales_average": sales_average_sql,
     "users": users_sql,
-    "user_sales": user_sales_sql
+    "user_sales": user_sales_sql,
+    "latest_sales": latest_sales_sql
 }

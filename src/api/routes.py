@@ -291,6 +291,11 @@ def get_user_sales_latest(user_id):
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
-    return {
-        "status": 200
-    }
+    check_users = process_query(query_strings['users'])
+    present = [v for c in check_users.json if (v:=c['id']) == user_id ]
+    if len(present) == 1:
+        query = query_strings['latest_sales']
+        return process_query(
+            query, user_id=user_id)
+    else:
+        return jsonify({'user_id': user_id, 'query_error': 'User does not exist'}) 

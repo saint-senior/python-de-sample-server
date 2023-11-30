@@ -1,7 +1,8 @@
 import pytest
 from src.api.routes import get_products, get_categories, \
     get_user_average_spend, process_query, get_db_connection, \
-    DBConnectionException, get_product, get_users, get_user_sales
+    DBConnectionException, get_product, get_users, get_user_sales, \
+    get_user_sales_latest
 from unittest.mock import patch
 from flask import Flask, jsonify
 from src.data.sql import query_strings
@@ -216,3 +217,17 @@ def test_nonexistent_user():
         result_val = result.json
         assert result_val == {'user_id': 777, 'query_error': 'User does not exist'}
 
+
+@pytest.mark.describe('Integration tests')
+@pytest.mark.it('Latest sales for user')
+def test_latest():
+    app = Flask('IntegrationTest')
+    with app.app_context():
+        load_dotenv()
+        result = get_user_sales_latest(7)
+        result_list = result.json
+        assert len(result_list) == 5
+        assert result_list[0]['transaction_ts'] == 'Mon, 23 Jan 2023 10:08:26 GMT'
+        assert result_list[4]['product_title'] == 'Refined Steel Sausages'
+        err = result = get_user_sales_latest(87)
+        assert err.json == {'user_id': 87, 'query_error': 'User does not exist'}
