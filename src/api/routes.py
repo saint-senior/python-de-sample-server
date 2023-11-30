@@ -161,18 +161,21 @@ def get_user_average_spend(user_id):
         {"user": 10, "average_spend": 101.00}
         {"user": 975, "query_error": "User does not exist"}
     """
-    query = query_strings['sales_average']
-    sales = process_query(query, user_id=user_id)
-    spends = [s['cost'] for s in sales.json]
-    total = 0
-    count = 0
-    for spend in spends:
-        total += spend
-        count += 1
-    return jsonify({
-        "user": user_id,
-        "average_spend": round(total / count, 2)
-    })
+    try:
+        query = query_strings['sales_average']
+        sales = process_query(query, user_id=user_id)
+        spends = [s['cost'] for s in sales.json]
+        total = 0
+        count = 0
+        for spend in spends:
+            total += spend
+            count += 1
+        return jsonify({
+            "user": user_id,
+            "average_spend": round(total / count, 2)
+        })
+    except (KeyError, IndexError):
+        return {"user": user_id, "query_error": "User does not exist"}
 
 
 def get_product(product_id):
