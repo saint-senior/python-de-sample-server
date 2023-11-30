@@ -1,13 +1,13 @@
 import pytest
 from src.api.routes import get_products, get_categories, \
     get_user_average_spend, process_query, get_db_connection, \
-    DBConnectionException, get_product
+    DBConnectionException, get_product, get_users
 from unittest.mock import patch
 from flask import Flask, jsonify
 from src.data.sql import query_strings
 from data import sample_data, categories_result, multiple_sales,\
     sample_headers, sample_result, products_expected, single_sale, \
-    products_results
+    products_results, users_results
 
 
 def db_data(query):
@@ -30,6 +30,8 @@ def dummy_process(query, **kwargs):
         result = [p for p in products_results if p['id'] == param]
         assert len(result) == 1
         return jsonify(result[0])
+    elif query == query_strings['users']:
+        return jsonify(users_results)
 
 
 def db_data_params(query, **params):
@@ -129,6 +131,19 @@ def test_products_id(app_context):
 
 
 @pytest.mark.describe('Routes')
+@pytest.mark.it('/users')
+def test_users(app_context):
+    with patch('src.api.routes.process_query', 
+               side_effect=dummy_process):
+        result = get_users()
+        res_list = result.json
+        assert len(res_list) == 2
+        assert res_list[0]['first_name'] == 'Afton'
+        assert res_list[1]['last_name'] == 'Bergnaum'
+        assert 'email' not in res_list[1]
+
+
+@pytest.mark.describe('Routes')
 @pytest.mark.it('/users/:id/average_spend - single purchase')
 def test_get_user_average_calculates_average_one_purchase(app_context):
     patch_return = jsonify(single_sale)
@@ -150,5 +165,6 @@ def test_get_user_average_correctly_calculates_average(app_context):
         expected = {"user": 10, "average_spend": 95.67}
         result = get_user_average_spend(10)
         assert result.json == expected
+
 
 

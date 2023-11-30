@@ -223,9 +223,8 @@ def get_users():
             }
         ]
     """
-    return {
-        "status": 200
-    }
+    query = query_strings['users']
+    return process_query(query)
 
 
 def get_user_sales(user_id, date_from, date_to):

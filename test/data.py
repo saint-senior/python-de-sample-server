@@ -45,6 +45,19 @@ products_expected = [
     }
 ]
 
+users_results = [
+    {
+		"id" : 5,
+		"first_name" : "Afton",
+		"last_name" : "Hauck"
+	},
+	{
+		"id" : 3,
+		"first_name" : "Marcelino",
+		"last_name" : "Bergnaum"
+	}
+]
+
 
 sample_data = [['a', 'b', 'c'], ['d', 'e', 'f']]
 

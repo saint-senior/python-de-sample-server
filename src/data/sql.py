@@ -28,9 +28,13 @@ from products p
 inner join categories c on p."categoryId" = c.id
 where p.id = :product_id;"""
 
+users_sql = """select id, first_name, last_name from users
+order by id;"""
+
 query_strings = {
     "categories": "SELECT * from categories;",
     "products": products_sql,
     "product": product_id_sql,
-    "sales_average": sales_average_sql
+    "sales_average": sales_average_sql,
+    "users": users_sql
 }
