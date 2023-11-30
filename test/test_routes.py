@@ -170,7 +170,7 @@ def test_get_user_average_calculates_average_one_purchase(client):
 
 
 @pytest.mark.describe("Routes")
-@pytest.mark.it("/users/:id/average_spend - many purchases")
+@pytest.mark.it("/users/{user_id}/average_spend - many purchases")
 def test_get_user_average_correctly_calculates_average(client):
     patch_return = multiple_sales
     with patch("src.api.routes.process_query", return_value=patch_return):
@@ -180,12 +180,12 @@ def test_get_user_average_correctly_calculates_average(client):
 
 
 # @pytest.mark.describe("Routes")
-# @pytest.mark.it("/users/:id/sales?...")
+# @pytest.mark.it("/users/{user_id}/sales?...")
 # def test_user_sales(client):
 #     patch_results = [users_results, user_sales_results]
 #     with patch("src.api.routes.process_query", side_effect=patch_results):
-#         result = get_user_sales(3, "2022-10-01", "2022-11-01")
-#         result_list = result.json
+#         result = client.get('/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01')
+#         result_list = result.json()
 #         expected = {
 #             "user_id": 7,
 #             "sales_id": 373,

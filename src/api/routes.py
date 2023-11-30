@@ -34,13 +34,13 @@ class DBConnectionException(Exception):
         super().__init__(self.message)
 
 
-def get_db_connection():
-    """Gets a pg8000.native Connection to the database.
+def get_db_connection() -> Connection:
+    """Gets a Connection to the database.
 
     Credentials are retrieved from environment variables.
 
     Returns:
-        (pg8000.native.Connection): a database connection
+        a database connection
 
     Raises:
         DBConnectionException
@@ -62,7 +62,7 @@ def get_db_connection():
         raise DBConnectionException(e)
 
 
-def process_query(query, **kwargs):
+def process_query(query: str, **kwargs: int) -> list[dict]:
     """Gets a connection, executes a query, closes connection.
 
     Pass in a valid query string and any query parameters.
@@ -74,7 +74,7 @@ def process_query(query, **kwargs):
         kwargs: a tuple of SQL parameters e.g. user_id=3
 
     Returns:
-        (Response) a response containing jsonified query results.
+        a response containing query results.
 
         Example:
         [
@@ -101,13 +101,13 @@ def process_query(query, **kwargs):
 
 
 @app.get('/api/categories')
-def get_categories():
+def get_categories() -> list[dict]:
     """Gets list of all product categories.
 
     If no categories, returns empty list.
 
     Returns:
-       (Response) Result of query.
+       Result of query.
 
         Example:
         [
@@ -125,13 +125,13 @@ def get_categories():
     return process_query(query)
 
 @app.get('/api/products')
-def get_products():
+def get_products() -> list[dict]:
     """Gets list of all products with named category.
 
     If no products, returns empty list.
 
     Returns:
-        (Response) Result of query.
+        Result of query.
 
         Example:
         [
@@ -149,7 +149,7 @@ def get_products():
 
 
 @app.get('/api/users/{user_id}/average_spend')
-def get_user_average_spend(user_id):
+def get_user_average_spend(user_id: int) -> dict:
     """Gets average purchase value for a given user.
 
     Aggregates all sales to a given user and averages cost. If
@@ -157,39 +157,39 @@ def get_user_average_spend(user_id):
     error message
 
     Args:
-        user_id (int): the id of the user.
+        user_id: the id of the user.
 
     Returns:
-        (Response): Result of query.
+        Result of query.
         Examples:
         {"user": 10, "average_spend": 101.00}
         {"user": 975, "query_error": "User does not exist"}
     """
     try:
         query = query_strings["sales_average"]
-        sales = process_query(query, user_id=int(user_id))
+        sales = process_query(query, user_id=user_id)
         spends = [s["cost"] for s in sales]
         total = 0
         count = 0
         for spend in spends:
             total += spend
             count += 1
-        return {"user": int(user_id), "average_spend": round(total / count, 2)}
+        return {"user": user_id, "average_spend": round(total / count, 2)}
     except (KeyError, IndexError):
         return {"user": user_id, "query_error": "User does not exist"}
 
 
 @app.get('/api/products/{product_id}')
-def get_product(product_id):
+def get_product(product_id: int) -> dict:
     """Gets details of specific product
 
     Returns details of specific product. If no such product,
     returns error response.
 
     Args:
-        product_id (int): the identifier for the product.
+        product_id: the identifier for the product.
     Returns:
-        (Response) Result of query.
+        Result of query.
 
         Example:
         {
@@ -205,7 +205,7 @@ def get_product(product_id):
 
 
 @app.get('/api/users')
-def get_users():
+def get_users() -> list[dict]:
     """Gets list of all users
 
     Returns list of users excluding important contact details,
@@ -267,7 +267,7 @@ def get_users():
 #             query, user_id=user_id, date_from=date_from, date_to=date_to
 #         )
 #     else:
-#         return jsonify({"user_id": user_id, "query_error": "User does not exist"})
+#         return {"user_id": user_id, "query_error": "User does not exist"}
 
 
 # def get_user_sales_latest(user_id):
