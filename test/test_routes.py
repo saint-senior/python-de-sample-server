@@ -47,7 +47,7 @@ def dummy_process(query, **kwargs):
         return products_results
     elif query == query_strings["product"]:
         ((key, param),) = kwargs.items()
-        result = [p for p in products_results if p["id"] == param]
+        result = [p for p in products_results if p["id"] == int(param)]
         assert len(result) == 1
         return result[0]
     elif query == query_strings["users"]:
@@ -135,12 +135,12 @@ def test_get_products_returns_products(client):
         assert result.json() == products_expected
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/products/:id")
-# def test_products_id(client):
-#     with patch("src.api.routes.process_query", side_effect=dummy_process):
-#         result = get_product(7)
-#         assert result.json == products_expected[1]
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/api/products/:id")
+def test_products_id(client):
+    with patch("src.api.routes.process_query", side_effect=dummy_process):
+        result = client.get('/api/products/7')
+        assert result.json() == products_expected[1]
 
 
 # @pytest.mark.describe("Routes")

@@ -178,28 +178,29 @@ def get_products():
 #         return {"user": user_id, "query_error": "User does not exist"}
 
 
-# def get_product(product_id):
-#     """Gets details of specific product
+@app.get('/api/products/{product_id}')
+def get_product(product_id):
+    """Gets details of specific product
 
-#     Returns details of specific product. If no such product,
-#     returns error response.
+    Returns details of specific product. If no such product,
+    returns error response.
 
-#     Args:
-#         product_id (int): the identifier for the product.
-#     Returns:
-#         (Response) Result of query.
+    Args:
+        product_id (int): the identifier for the product.
+    Returns:
+        (Response) Result of query.
 
-#         Example:
-#         {
-#             "id": 5,
-#             "title": "Car",
-#             "description": "Nice",
-#             "cost": 101.00,
-#             "category": "Movies"
-#         }
-#     """
-#     query = query_strings["product"]
-#     return process_query(query, product_id=product_id)
+        Example:
+        {
+            "id": 5,
+            "title": "Car",
+            "description": "Nice",
+            "cost": 101.00,
+            "category": "Movies"
+        }
+    """
+    query = query_strings["product"]
+    return process_query(query, product_id=product_id)
 
 
 # def get_users():
