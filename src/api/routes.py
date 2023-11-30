@@ -46,17 +46,17 @@ def get_db_connection():
         DBConnectionException
     """
     try:
-        DB_HOST = os.environ['DB_HOST']
-        DB_PORT = os.environ['DB_PORT']
-        DB_USER = os.environ['DB_USER']
-        DB_PASSWORD = os.environ['DB_PASSWORD']
-        DB_DB = os.environ['DB_DB']
+        DB_HOST = os.environ["DB_HOST"]
+        DB_PORT = os.environ["DB_PORT"]
+        DB_USER = os.environ["DB_USER"]
+        DB_PASSWORD = os.environ["DB_PASSWORD"]
+        DB_DB = os.environ["DB_DB"]
         return Connection(
             host=DB_HOST,
             user=DB_USER,
             port=DB_PORT,
             password=DB_PASSWORD,
-            database=DB_DB
+            database=DB_DB,
         )
     except (Error, DatabaseError) as e:
         raise DBConnectionException(e)
@@ -88,13 +88,13 @@ def process_query(query, **kwargs):
     try:
         conn = get_db_connection()
         result = conn.run(query, **kwargs)
-        columns = [c['name'] for c in conn.columns]
+        columns = [c["name"] for c in conn.columns]
     except DBConnectionException as e:
         raise RuntimeError(e)
     finally:
         conn.close()
-    if result and 'id' in result:
-        result_sorted = sorted(result, key=lambda r: r['id']) 
+    if result and "id" in result:
+        result_sorted = sorted(result, key=lambda r: r["id"])
     else:
         result_sorted = result
     return jsonify([dict(zip(columns, r)) for r in result_sorted])
@@ -120,7 +120,7 @@ def get_categories():
             }
         ]
     """
-    query = query_strings['categories']
+    query = query_strings["categories"]
     return process_query(query)
 
 
@@ -143,7 +143,7 @@ def get_products():
             }
         ]
     """
-    query = query_strings['products']
+    query = query_strings["products"]
     return process_query(query)
 
 
@@ -164,18 +164,15 @@ def get_user_average_spend(user_id):
         {"user": 975, "query_error": "User does not exist"}
     """
     try:
-        query = query_strings['sales_average']
+        query = query_strings["sales_average"]
         sales = process_query(query, user_id=user_id)
-        spends = [s['cost'] for s in sales.json]
+        spends = [s["cost"] for s in sales.json]
         total = 0
         count = 0
         for spend in spends:
             total += spend
             count += 1
-        return jsonify({
-            "user": user_id,
-            "average_spend": round(total / count, 2)
-        })
+        return jsonify({"user": user_id, "average_spend": round(total / count, 2)})
     except (KeyError, IndexError):
         return {"user": user_id, "query_error": "User does not exist"}
 
@@ -200,7 +197,7 @@ def get_product(product_id):
             "category": "Movies"
         }
     """
-    query = query_strings['product']
+    query = query_strings["product"]
     return process_query(query, product_id=product_id)
 
 
@@ -228,7 +225,7 @@ def get_users():
             }
         ]
     """
-    query = query_strings['users']
+    query = query_strings["users"]
     return process_query(query)
 
 
@@ -258,14 +255,15 @@ def get_user_sales(user_id, date_from, date_to):
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
-    check_users = process_query(query_strings['users'])
-    present = [v for c in check_users.json if (v:=c['id']) == user_id ]
+    check_users = process_query(query_strings["users"])
+    present = [v for c in check_users.json if (v := c["id"]) == user_id]
     if len(present) == 1:
-        query = query_strings['user_sales']
+        query = query_strings["user_sales"]
         return process_query(
-            query, user_id=user_id, date_from=date_from, date_to=date_to)
+            query, user_id=user_id, date_from=date_from, date_to=date_to
+        )
     else:
-        return jsonify({'user_id': user_id, 'query_error': 'User does not exist'})
+        return jsonify({"user_id": user_id, "query_error": "User does not exist"})
 
 
 def get_user_sales_latest(user_id):
@@ -291,11 +289,10 @@ def get_user_sales_latest(user_id):
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
-    check_users = process_query(query_strings['users'])
-    present = [v for c in check_users.json if (v:=c['id']) == user_id ]
+    check_users = process_query(query_strings["users"])
+    present = [v for c in check_users.json if (v := c["id"]) == user_id]
     if len(present) == 1:
-        query = query_strings['latest_sales']
-        return process_query(
-            query, user_id=user_id)
+        query = query_strings["latest_sales"]
+        return process_query(query, user_id=user_id)
     else:
-        return jsonify({'user_id': user_id, 'query_error': 'User does not exist'}) 
+        return jsonify({"user_id": user_id, "query_error": "User does not exist"})
