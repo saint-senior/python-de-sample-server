@@ -143,16 +143,16 @@ def test_products_id(client):
         assert result.json() == products_expected[1]
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/users")
-# def test_users(client):
-#     with patch("src.api.routes.process_query", side_effect=dummy_process):
-#         result = get_users()
-#         res_list = result.json
-#         assert len(res_list) == 3
-#         assert res_list[0]["first_name"] == "Afton"
-#         assert res_list[1]["last_name"] == "Bergnaum"
-#         assert "email" not in res_list[1]
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/users")
+def test_users(client):
+    with patch("src.api.routes.process_query", side_effect=dummy_process):
+        result = client.get('/api/users')
+        res_list = result.json()
+        assert len(res_list) == 3
+        assert res_list[0]["first_name"] == "Afton"
+        assert res_list[1]["last_name"] == "Bergnaum"
+        assert "email" not in res_list[1]
 
 
 # @pytest.mark.describe("Routes")

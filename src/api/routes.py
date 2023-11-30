@@ -203,32 +203,33 @@ def get_product(product_id):
     return process_query(query, product_id=product_id)
 
 
-# def get_users():
-#     """Gets list of all users
+@app.get('/api/users')
+def get_users():
+    """Gets list of all users
 
-#     Returns list of users excluding important contact details,
-#     for example email and phone number. If no users, returns
-#     empty list.
+    Returns list of users excluding important contact details,
+    for example email and phone number. If no users, returns
+    empty list.
 
-#     Returns:
-#         (Response) Result of query.
+    Returns:
+        (Response) Result of query.
 
-#         Example:
-#         [
-#             {
-#                 "id": 1,
-#                 "first_name": "John",
-#                 "last_name": "Smith"
-#             },
-#             {
-#                 "id": 2,
-#                 "first_name": "Jane",
-#                 "last_name": "Jones"
-#             }
-#         ]
-#     """
-#     query = query_strings["users"]
-#     return process_query(query)
+        Example:
+        [
+            {
+                "id": 1,
+                "first_name": "John",
+                "last_name": "Smith"
+            },
+            {
+                "id": 2,
+                "first_name": "Jane",
+                "last_name": "Jones"
+            }
+        ]
+    """
+    query = query_strings["users"]
+    return process_query(query)
 
 
 # def get_user_sales(user_id, date_from, date_to):
