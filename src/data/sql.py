@@ -18,8 +18,19 @@ c.name as category
 from products p
 inner join categories c on p."categoryId" = c.id;"""
 
+product_id_sql = """select
+p.id,
+p.title,
+p.description,
+p.cost,
+c.name as category
+from products p
+inner join categories c on p."categoryId" = c.id
+where p.id = :product_id;"""
+
 query_strings = {
     "categories": "SELECT * from categories;",
     "products": products_sql,
+    "product": product_id_sql,
     "sales_average": sales_average_sql
 }

@@ -195,9 +195,8 @@ def get_product(product_id):
             "category": "Movies"
         }
     """
-    return {
-        "status": 200
-    }
+    query = query_strings['product']
+    return process_query(query, product_id=product_id)
 
 
 def get_users():

@@ -17,14 +17,14 @@ products_results = [
         "title": "Car",
         "description": "Nice",
         "cost": 101.00,
-        "categoryId": 2
+        "category": "Movies"
     },
     {
         "id": 7,
         "title": "Sausages",
         "description": "Tasty",
         "cost": 978.00,
-        "categoryId": 1
+        "category": "Baby"
     }
 ]
 

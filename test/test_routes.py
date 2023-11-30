@@ -1,12 +1,13 @@
 import pytest
 from src.api.routes import get_products, get_categories, \
     get_user_average_spend, process_query, get_db_connection, \
-    DBConnectionException
+    DBConnectionException, get_product
 from unittest.mock import patch
 from flask import Flask, jsonify
 from src.data.sql import query_strings
 from data import sample_data, categories_result, multiple_sales,\
-    sample_headers, sample_result, products_expected, single_sale
+    sample_headers, sample_result, products_expected, single_sale, \
+    products_results
 
 
 def db_data(query):
@@ -19,11 +20,16 @@ def db_data(query):
     return []
 
 
-def dummy_process(query):
+def dummy_process(query, **kwargs):
     if query == query_strings['categories']:
         return jsonify(categories_result)
     elif query == query_strings['products']:
-        return jsonify(products_expected)
+        return jsonify(products_results)
+    elif query == query_strings['product']:
+        (key, param), = kwargs.items()
+        result = [p for p in products_results if p['id'] == param]
+        assert len(result) == 1
+        return jsonify(result[0])
 
 
 def db_data_params(query, **params):
@@ -52,8 +58,10 @@ def mock_env():
         yield mock_env
 
 
+@pytest.mark.describe('Helpers')
+@pytest.mark.it('Creates DB connection')
 @patch('src.api.routes.Connection', autospec=True)
-def test_get_db_creates_connection(mock_conn, mock_env, app_context):
+def test_get_db_connection(mock_conn, mock_env, app_context):
     get_db_connection()
     print(mock_conn.call_args)
     mock_conn.assert_called_with(
@@ -65,12 +73,16 @@ def test_get_db_creates_connection(mock_conn, mock_env, app_context):
     )
 
 
-def test_get_db_raises_error_on_incorrect_connection(mock_env, app_context):
+@pytest.mark.describe('Helpers')
+@pytest.mark.it('Raises DB connection error')
+def test_db_error(mock_env, app_context):
     with pytest.raises(DBConnectionException):
         get_db_connection()
 
 
-def test_process_query_returns_correct_dict_array(app_context):
+@pytest.mark.describe('Helpers')
+@pytest.mark.it('Query processor returns correctly formatted dict')
+def test_process_query(app_context):
     with patch('src.api.routes.get_db_connection') as mock_conn:
         mock_conn().run.side_effect = db_data
         mock_conn().columns = sample_headers
@@ -78,7 +90,9 @@ def test_process_query_returns_correct_dict_array(app_context):
         assert result.json == sample_result
 
 
-def test_process_query_works_with_parameters(mock_env, app_context):
+@pytest.mark.describe('Helpers')
+@pytest.mark.it('Query processor uses parameters')
+def test_query_parameters(mock_env, app_context):
     with patch('src.api.routes.Connection', autospec=True) as mock_conn:
         mock_conn().columns = sample_headers
         mock_conn().run.side_effect = db_data_params
@@ -87,13 +101,17 @@ def test_process_query_works_with_parameters(mock_env, app_context):
         mock_conn().run.assert_called_once_with('test params', param1='x')
 
 
-def test_get_categories_returns_categories(app_context):
+@pytest.mark.describe('Routes')
+@pytest.mark.it('/categories')
+def test_categories(app_context):
     with patch('src.api.routes.process_query',
                side_effect=dummy_process):
         result = get_categories()
         assert result.json == categories_result
 
 
+@pytest.mark.describe('Routes')
+@pytest.mark.it('/products')
 def test_get_products_returns_products(app_context):
     with patch('src.api.routes.process_query',
                side_effect=dummy_process):
@@ -101,6 +119,17 @@ def test_get_products_returns_products(app_context):
         assert result.json == products_expected
 
 
+@pytest.mark.describe('Routes')
+@pytest.mark.it('/products/:id')
+def test_products_id(app_context):
+    with patch('src.api.routes.process_query', 
+               side_effect=dummy_process):
+        result = get_product(7)
+        assert result.json == products_expected[1]
+
+
+@pytest.mark.describe('Routes')
+@pytest.mark.it('/users/:id/average_spend - single purchase')
 def test_get_user_average_calculates_average_one_purchase(app_context):
     patch_return = jsonify(single_sale)
     with patch('src.api.routes.process_query',
@@ -112,6 +141,8 @@ def test_get_user_average_calculates_average_one_purchase(app_context):
         assert result.json == expected
 
 
+@pytest.mark.describe('Routes')
+@pytest.mark.it('/users/:id/average_spend - many purchases')
 def test_get_user_average_correctly_calculates_average(app_context):
     patch_return = jsonify(multiple_sales)
     with patch('src.api.routes.process_query',
@@ -119,3 +150,5 @@ def test_get_user_average_correctly_calculates_average(app_context):
         expected = {"user": 10, "average_spend": 95.67}
         result = get_user_average_spend(10)
         assert result.json == expected
+
+
