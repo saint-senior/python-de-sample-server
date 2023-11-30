@@ -63,7 +63,7 @@ def db_data_params(query, **params):
 
 
 @pytest.fixture
-def app_context():
+def client():
     return TestClient(app)
     
 
@@ -83,7 +83,7 @@ def mock_env():
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Creates DB connection")
 @patch("src.api.routes.Connection", autospec=True)
-def test_get_db_connection(mock_conn, mock_env, app_context):
+def test_get_db_connection(mock_conn, mock_env, client):
     get_db_connection()
     print(mock_conn.call_args)
     mock_conn.assert_called_with(
@@ -93,14 +93,14 @@ def test_get_db_connection(mock_conn, mock_env, app_context):
 
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Raises DB connection error")
-def test_db_error(mock_env, app_context):
+def test_db_error(mock_env, client):
     with pytest.raises(DBConnectionException):
         get_db_connection()
 
 
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Query processor returns correctly formatted dict")
-def test_process_query(app_context):
+def test_process_query(client):
     with patch("src.api.routes.get_db_connection") as mock_conn:
         mock_conn().run.side_effect = db_data
         mock_conn().columns = sample_headers
@@ -110,7 +110,7 @@ def test_process_query(app_context):
 
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Query processor uses parameters")
-def test_query_parameters(mock_env, app_context):
+def test_query_parameters(mock_env, client):
     with patch("src.api.routes.Connection", autospec=True) as mock_conn:
         mock_conn().columns = sample_headers
         mock_conn().run.side_effect = db_data_params
@@ -119,17 +119,17 @@ def test_query_parameters(mock_env, app_context):
         mock_conn().run.assert_called_once_with("test params", param1="x")
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/categories")
-# def test_categories(app_context):
-#     with patch("src.api.routes.process_query", side_effect=dummy_process):
-#         result = get_categories()
-#         assert result.json == categories_result
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/api/categories")
+def test_categories(client):
+    with patch("src.api.routes.process_query", side_effect=dummy_process):
+        result = client.get('/api/categories')
+        assert result.json() == categories_result
 
 
 # @pytest.mark.describe("Routes")
 # @pytest.mark.it("/products")
-# def test_get_products_returns_products(app_context):
+# def test_get_products_returns_products(client):
 #     with patch("src.api.routes.process_query", side_effect=dummy_process):
 #         result = get_products()
 #         assert result.json == products_expected
@@ -137,7 +137,7 @@ def test_query_parameters(mock_env, app_context):
 
 # @pytest.mark.describe("Routes")
 # @pytest.mark.it("/products/:id")
-# def test_products_id(app_context):
+# def test_products_id(client):
 #     with patch("src.api.routes.process_query", side_effect=dummy_process):
 #         result = get_product(7)
 #         assert result.json == products_expected[1]
@@ -145,7 +145,7 @@ def test_query_parameters(mock_env, app_context):
 
 # @pytest.mark.describe("Routes")
 # @pytest.mark.it("/users")
-# def test_users(app_context):
+# def test_users(client):
 #     with patch("src.api.routes.process_query", side_effect=dummy_process):
 #         result = get_users()
 #         res_list = result.json
@@ -157,7 +157,7 @@ def test_query_parameters(mock_env, app_context):
 
 # @pytest.mark.describe("Routes")
 # @pytest.mark.it("/users/:id/average_spend - single purchase")
-# def test_get_user_average_calculates_average_one_purchase(app_context):
+# def test_get_user_average_calculates_average_one_purchase(client):
 #     patch_return = single_sale
 #     with patch(
 #         "src.api.routes.process_query", return_value=patch_return
@@ -171,7 +171,7 @@ def test_query_parameters(mock_env, app_context):
 
 # @pytest.mark.describe("Routes")
 # @pytest.mark.it("/users/:id/average_spend - many purchases")
-# def test_get_user_average_correctly_calculates_average(app_context):
+# def test_get_user_average_correctly_calculates_average(client):
 #     patch_return = multiple_sales
 #     with patch("src.api.routes.process_query", return_value=patch_return):
 #         expected = {"user": 10, "average_spend": 95.67}
@@ -181,7 +181,7 @@ def test_query_parameters(mock_env, app_context):
 
 # @pytest.mark.describe("Routes")
 # @pytest.mark.it("/users/:id/sales?...")
-# def test_user_sales(app_context):
+# def test_user_sales(client):
 #     patch_results = [users_results, user_sales_results]
 #     with patch("src.api.routes.process_query", side_effect=patch_results):
 #         result = get_user_sales(3, "2022-10-01", "2022-11-01")
@@ -204,7 +204,7 @@ def test_query_parameters(mock_env, app_context):
 # @pytest.mark.it("Empty response for sales dates out of range")
 # def test_sales_dates():
 #     app = Flask("IntegrationTest")
-#     with app.app_context():
+#     with app.client():
 #         load_dotenv()
 #         result = get_user_sales(7, "2023-10-01", "2023-11-01")
 #         result_list = result.json
@@ -215,7 +215,7 @@ def test_query_parameters(mock_env, app_context):
 # @pytest.mark.it("Error response for nonexistent user")
 # def test_nonexistent_user():
 #     app = Flask("IntegrationTest")
-#     with app.app_context():
+#     with app.client():
 #         load_dotenv()
 #         result = get_user_sales(777, "2022-10-01", "2022-11-01")
 #         result_val = result.json
@@ -226,7 +226,7 @@ def test_query_parameters(mock_env, app_context):
 # @pytest.mark.it("Latest sales for user")
 # def test_latest():
 #     app = Flask("IntegrationTest")
-#     with app.app_context():
+#     with app.client():
 #         load_dotenv()
 #         result = get_user_sales_latest(7)
 #         result_list = result.json
