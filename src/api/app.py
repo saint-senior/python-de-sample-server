@@ -12,9 +12,10 @@ from the root directory.
 Then navigate to localhost:8000/api/ui to see the API documentation,
 or navigate to localhost:8000/api/<route> to see an API request result.
 """
-import connexion
 import logging
 from dotenv import load_dotenv
+from fastapi import FastAPI
+
 
 logging.basicConfig(level=logging.DEBUG)
 
@@ -22,9 +23,5 @@ load_dotenv()
 
 PORT = 8000
 
-app = connexion.App(__name__, specification_dir="./")
-app.add_api("swagger.yml")
+app = FastAPI()
 
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=PORT)

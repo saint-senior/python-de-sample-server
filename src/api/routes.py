@@ -20,7 +20,7 @@ Functions:
 
 """
 from pg8000.native import Connection, Error, DatabaseError
-from flask import jsonify
+from src.api.app import app
 from src.data.sql import query_strings
 import os
 
@@ -97,9 +97,10 @@ def process_query(query, **kwargs):
         result_sorted = sorted(result, key=lambda r: r["id"])
     else:
         result_sorted = result
-    return jsonify([dict(zip(columns, r)) for r in result_sorted])
+    return [dict(zip(columns, r)) for r in result_sorted]
 
 
+@app.get('/api/categories')
 def get_categories():
     """Gets list of all product categories.
 
@@ -124,175 +125,175 @@ def get_categories():
     return process_query(query)
 
 
-def get_products():
-    """Gets list of all products with named category.
+# def get_products():
+#     """Gets list of all products with named category.
 
-    If no products, returns empty list.
+#     If no products, returns empty list.
 
-    Returns:
-        (Response) Result of query.
+#     Returns:
+#         (Response) Result of query.
 
-        Example:
-        [
-            {
-                "id": 5,
-                "title": "Car",
-                "description": "Nice",
-                "cost": 101.00,
-                "category": "Movies"
-            }
-        ]
-    """
-    query = query_strings["products"]
-    return process_query(query)
-
-
-def get_user_average_spend(user_id):
-    """Gets average purchase value for a given user.
-
-    Aggregates all sales to a given user and averages cost. If
-    no sales for user, return zero. If user does not exist, return
-    error message
-
-    Args:
-        user_id (int): the id of the user.
-
-    Returns:
-        (Response): Result of query.
-        Examples:
-        {"user": 10, "average_spend": 101.00}
-        {"user": 975, "query_error": "User does not exist"}
-    """
-    try:
-        query = query_strings["sales_average"]
-        sales = process_query(query, user_id=user_id)
-        spends = [s["cost"] for s in sales.json]
-        total = 0
-        count = 0
-        for spend in spends:
-            total += spend
-            count += 1
-        return jsonify({"user": user_id, "average_spend": round(total / count, 2)})
-    except (KeyError, IndexError):
-        return {"user": user_id, "query_error": "User does not exist"}
+#         Example:
+#         [
+#             {
+#                 "id": 5,
+#                 "title": "Car",
+#                 "description": "Nice",
+#                 "cost": 101.00,
+#                 "category": "Movies"
+#             }
+#         ]
+#     """
+#     query = query_strings["products"]
+#     return process_query(query)
 
 
-def get_product(product_id):
-    """Gets details of specific product
+# def get_user_average_spend(user_id):
+#     """Gets average purchase value for a given user.
 
-    Returns details of specific product. If no such product,
-    returns error response.
+#     Aggregates all sales to a given user and averages cost. If
+#     no sales for user, return zero. If user does not exist, return
+#     error message
 
-    Args:
-        product_id (int): the identifier for the product.
-    Returns:
-        (Response) Result of query.
+#     Args:
+#         user_id (int): the id of the user.
 
-        Example:
-        {
-            "id": 5,
-            "title": "Car",
-            "description": "Nice",
-            "cost": 101.00,
-            "category": "Movies"
-        }
-    """
-    query = query_strings["product"]
-    return process_query(query, product_id=product_id)
-
-
-def get_users():
-    """Gets list of all users
-
-    Returns list of users excluding important contact details,
-    for example email and phone number. If no users, returns
-    empty list.
-
-    Returns:
-        (Response) Result of query.
-
-        Example:
-        [
-            {
-                "id": 1,
-                "first_name": "John",
-                "last_name": "Smith"
-            },
-            {
-                "id": 2,
-                "first_name": "Jane",
-                "last_name": "Jones"
-            }
-        ]
-    """
-    query = query_strings["users"]
-    return process_query(query)
+#     Returns:
+#         (Response): Result of query.
+#         Examples:
+#         {"user": 10, "average_spend": 101.00}
+#         {"user": 975, "query_error": "User does not exist"}
+#     """
+#     try:
+#         query = query_strings["sales_average"]
+#         sales = process_query(query, user_id=user_id)
+#         spends = [s["cost"] for s in sales.json]
+#         total = 0
+#         count = 0
+#         for spend in spends:
+#             total += spend
+#             count += 1
+#         return jsonify({"user": user_id, "average_spend": round(total / count, 2)})
+#     except (KeyError, IndexError):
+#         return {"user": user_id, "query_error": "User does not exist"}
 
 
-def get_user_sales(user_id, date_from, date_to):
-    """Gets sales for specific user between two dates
+# def get_product(product_id):
+#     """Gets details of specific product
 
-    Returns error response if user does not exist. Returns
-    empty list if no sales in date range. (Data is available between
-    1/9/2022 - 23/1/2023).
+#     Returns details of specific product. If no such product,
+#     returns error response.
 
-    Args:
-        user_id (int): valid user identifier
-        date_from (str): date in format yyyy-mm-dd
-        date_to (str): date in format yyyy-mm-dd
+#     Args:
+#         product_id (int): the identifier for the product.
+#     Returns:
+#         (Response) Result of query.
 
-    Returns:
-        (Response) Result of query, or
-        (Response) Error response.
-        Examples:
-        [
-            {'user_id': 5, 'sales_id': 14, 'product_id': 14,
-            'Category': 'Movies', 'product_title': 'Awesome',
-            'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
-            {'user_id': 5, 'sales_id': 272, 'product_id': 3,
-            'Category': 'Books', 'product_title': 'Wow',
-            'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
-        ]
-        {'user_id': 789, 'query_error': 'User does not exist'}
-    """
-    check_users = process_query(query_strings["users"])
-    present = [v for c in check_users.json if (v := c["id"]) == user_id]
-    if len(present) == 1:
-        query = query_strings["user_sales"]
-        return process_query(
-            query, user_id=user_id, date_from=date_from, date_to=date_to
-        )
-    else:
-        return jsonify({"user_id": user_id, "query_error": "User does not exist"})
+#         Example:
+#         {
+#             "id": 5,
+#             "title": "Car",
+#             "description": "Nice",
+#             "cost": 101.00,
+#             "category": "Movies"
+#         }
+#     """
+#     query = query_strings["product"]
+#     return process_query(query, product_id=product_id)
 
 
-def get_user_sales_latest(user_id):
-    """Gets latest sales for user up to maximum of five
+# def get_users():
+#     """Gets list of all users
 
-    Returns error response if user does not exist. Returns
-    empty list if no sales.
+#     Returns list of users excluding important contact details,
+#     for example email and phone number. If no users, returns
+#     empty list.
 
-    Args:
-        user_id (int): valid user identifier
+#     Returns:
+#         (Response) Result of query.
 
-    Returns:
-        (Response) Result of query, or
-        (Response) Error response.
-        Examples:
-        [
-            {'user_id': 5, 'sales_id': 14, 'product_id': 14,
-            'category': 'Movies', 'product_title': 'Awesome',
-            'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
-            {'user_id': 5, 'sales_id': 272, 'product_id': 3,
-            'category': 'Books', 'product_title': 'Wow',
-            'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
-        ]
-        {'user_id': 789, 'query_error': 'User does not exist'}
-    """
-    check_users = process_query(query_strings["users"])
-    present = [v for c in check_users.json if (v := c["id"]) == user_id]
-    if len(present) == 1:
-        query = query_strings["latest_sales"]
-        return process_query(query, user_id=user_id)
-    else:
-        return jsonify({"user_id": user_id, "query_error": "User does not exist"})
+#         Example:
+#         [
+#             {
+#                 "id": 1,
+#                 "first_name": "John",
+#                 "last_name": "Smith"
+#             },
+#             {
+#                 "id": 2,
+#                 "first_name": "Jane",
+#                 "last_name": "Jones"
+#             }
+#         ]
+#     """
+#     query = query_strings["users"]
+#     return process_query(query)
+
+
+# def get_user_sales(user_id, date_from, date_to):
+#     """Gets sales for specific user between two dates
+
+#     Returns error response if user does not exist. Returns
+#     empty list if no sales in date range. (Data is available between
+#     1/9/2022 - 23/1/2023).
+
+#     Args:
+#         user_id (int): valid user identifier
+#         date_from (str): date in format yyyy-mm-dd
+#         date_to (str): date in format yyyy-mm-dd
+
+#     Returns:
+#         (Response) Result of query, or
+#         (Response) Error response.
+#         Examples:
+#         [
+#             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
+#             'Category': 'Movies', 'product_title': 'Awesome',
+#             'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
+#             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
+#             'Category': 'Books', 'product_title': 'Wow',
+#             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
+#         ]
+#         {'user_id': 789, 'query_error': 'User does not exist'}
+#     """
+#     check_users = process_query(query_strings["users"])
+#     present = [v for c in check_users.json if (v := c["id"]) == user_id]
+#     if len(present) == 1:
+#         query = query_strings["user_sales"]
+#         return process_query(
+#             query, user_id=user_id, date_from=date_from, date_to=date_to
+#         )
+#     else:
+#         return jsonify({"user_id": user_id, "query_error": "User does not exist"})
+
+
+# def get_user_sales_latest(user_id):
+#     """Gets latest sales for user up to maximum of five
+
+#     Returns error response if user does not exist. Returns
+#     empty list if no sales.
+
+#     Args:
+#         user_id (int): valid user identifier
+
+#     Returns:
+#         (Response) Result of query, or
+#         (Response) Error response.
+#         Examples:
+#         [
+#             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
+#             'category': 'Movies', 'product_title': 'Awesome',
+#             'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
+#             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
+#             'category': 'Books', 'product_title': 'Wow',
+#             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
+#         ]
+#         {'user_id': 789, 'query_error': 'User does not exist'}
+#     """
+#     check_users = process_query(query_strings["users"])
+#     present = [v for c in check_users.json if (v := c["id"]) == user_id]
+#     if len(present) == 1:
+#         query = query_strings["latest_sales"]
+#         return process_query(query, user_id=user_id)
+#     else:
+#         return jsonify({"user_id": user_id, "query_error": "User does not exist"})
