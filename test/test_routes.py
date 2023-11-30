@@ -140,7 +140,7 @@ def test_users(app_context):
                side_effect=dummy_process):
         result = get_users()
         res_list = result.json
-        assert len(res_list) == 2
+        assert len(res_list) == 3
         assert res_list[0]['first_name'] == 'Afton'
         assert res_list[1]['last_name'] == 'Bergnaum'
         assert 'email' not in res_list[1]
@@ -173,9 +173,13 @@ def test_get_user_average_correctly_calculates_average(app_context):
 @pytest.mark.describe('Routes')
 @pytest.mark.it('/users/:id/sales?...')
 def test_user_sales(app_context):
+    patch_results = [
+        jsonify(users_results), 
+        jsonify(user_sales_results)
+        ]
     with patch('src.api.routes.process_query',
-               side_effect = dummy_process):
-        result = get_user_sales(7, '2022-10-01', '2022-11-01')
+               side_effect = patch_results):
+        result = get_user_sales(3, '2022-10-01', '2022-11-01')
         result_list = result.json
         expected = 	{
             "user_id" : 7,
@@ -200,4 +204,15 @@ def test_sales_dates():
         result = get_user_sales(7, '2023-10-01', '2023-11-01')
         result_list = result.json
         assert len(result_list) == 0
+
+
+@pytest.mark.describe('Integration tests')
+@pytest.mark.it('Error response for nonexistent user')
+def test_nonexistent_user():
+    app = Flask('IntegrationTest')
+    with app.app_context():
+        load_dotenv()
+        result = get_user_sales(777, '2022-10-01', '2022-11-01')
+        result_val = result.json
+        assert result_val == {'user_id': 777, 'query_error': 'User does not exist'}
 

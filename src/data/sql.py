@@ -47,6 +47,21 @@ and transaction_ts < :date_to
 order by transaction_ts;
 """
 
+latest_sales_sql = """select
+s."buyerId" as user_id,
+s.id as sales_id,
+s."productId" as product_id,
+s.transaction_ts,
+p.title as product_title,
+p.cost as cost,
+c.name as category
+from sales s
+inner join products p on s."productId" = p.id
+inner join categories c on p."categoryId" = c.id
+where s."buyerId" = :user_id
+order by transaction_ts desc limit 5;
+"""
+
 query_strings = {
     "categories": "SELECT * from categories;",
     "products": products_sql,

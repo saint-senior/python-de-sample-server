@@ -55,6 +55,11 @@ users_results = [
 		"id" : 3,
 		"first_name" : "Marcelino",
 		"last_name" : "Bergnaum"
+	},
+	{
+		"id" : 7,
+		"first_name" : "John",
+		"last_name" : "Smith"
 	}
 ]
 
