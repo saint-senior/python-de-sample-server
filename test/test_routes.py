@@ -136,7 +136,7 @@ def test_get_products_returns_products(client):
 
 
 @pytest.mark.describe("Routes")
-@pytest.mark.it("/api/products/:id")
+@pytest.mark.it("/api/products/{product_id}")
 def test_products_id(client):
     with patch("src.api.routes.process_query", side_effect=dummy_process):
         result = client.get('/api/products/7')
@@ -155,28 +155,28 @@ def test_users(client):
         assert "email" not in res_list[1]
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/users/:id/average_spend - single purchase")
-# def test_get_user_average_calculates_average_one_purchase(client):
-#     patch_return = single_sale
-#     with patch(
-#         "src.api.routes.process_query", return_value=patch_return
-#     ) as mock_process:
-#         expected = {"user": 10, "average_spend": 101.00}
-#         expected_query = query_strings["sales_average"]
-#         result = get_user_average_spend(10)
-#         mock_process.assert_called_once_with(expected_query, user_id=10)
-#         assert result.json == expected
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/users/{user_id}/average_spend - single purchase")
+def test_get_user_average_calculates_average_one_purchase(client):
+    patch_return = single_sale
+    with patch(
+        "src.api.routes.process_query", return_value=patch_return
+    ) as mock_process:
+        expected = {"user": 10, "average_spend": 101.00}
+        expected_query = query_strings["sales_average"]
+        result = client.get('/api/users/10/average_spend')
+        mock_process.assert_called_once_with(expected_query, user_id=10)
+        assert result.json() == expected
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/users/:id/average_spend - many purchases")
-# def test_get_user_average_correctly_calculates_average(client):
-#     patch_return = multiple_sales
-#     with patch("src.api.routes.process_query", return_value=patch_return):
-#         expected = {"user": 10, "average_spend": 95.67}
-#         result = get_user_average_spend(10)
-#         assert result.json == expected
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/users/:id/average_spend - many purchases")
+def test_get_user_average_correctly_calculates_average(client):
+    patch_return = multiple_sales
+    with patch("src.api.routes.process_query", return_value=patch_return):
+        expected = {"user": 10, "average_spend": 95.67}
+        result = client.get('/api/users/10/average_spend')
+        assert result.json() == expected
 
 
 # @pytest.mark.describe("Routes")

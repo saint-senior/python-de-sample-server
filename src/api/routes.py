@@ -148,34 +148,35 @@ def get_products():
     return process_query(query)
 
 
-# def get_user_average_spend(user_id):
-#     """Gets average purchase value for a given user.
+@app.get('/api/users/{user_id}/average_spend')
+def get_user_average_spend(user_id):
+    """Gets average purchase value for a given user.
 
-#     Aggregates all sales to a given user and averages cost. If
-#     no sales for user, return zero. If user does not exist, return
-#     error message
+    Aggregates all sales to a given user and averages cost. If
+    no sales for user, return zero. If user does not exist, return
+    error message
 
-#     Args:
-#         user_id (int): the id of the user.
+    Args:
+        user_id (int): the id of the user.
 
-#     Returns:
-#         (Response): Result of query.
-#         Examples:
-#         {"user": 10, "average_spend": 101.00}
-#         {"user": 975, "query_error": "User does not exist"}
-#     """
-#     try:
-#         query = query_strings["sales_average"]
-#         sales = process_query(query, user_id=user_id)
-#         spends = [s["cost"] for s in sales.json]
-#         total = 0
-#         count = 0
-#         for spend in spends:
-#             total += spend
-#             count += 1
-#         return jsonify({"user": user_id, "average_spend": round(total / count, 2)})
-#     except (KeyError, IndexError):
-#         return {"user": user_id, "query_error": "User does not exist"}
+    Returns:
+        (Response): Result of query.
+        Examples:
+        {"user": 10, "average_spend": 101.00}
+        {"user": 975, "query_error": "User does not exist"}
+    """
+    try:
+        query = query_strings["sales_average"]
+        sales = process_query(query, user_id=int(user_id))
+        spends = [s["cost"] for s in sales]
+        total = 0
+        count = 0
+        for spend in spends:
+            total += spend
+            count += 1
+        return {"user": int(user_id), "average_spend": round(total / count, 2)}
+    except (KeyError, IndexError):
+        return {"user": user_id, "query_error": "User does not exist"}
 
 
 @app.get('/api/products/{product_id}')
