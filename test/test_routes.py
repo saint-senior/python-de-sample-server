@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from src.api.app import app
-from src.api.routes import process_query, get_db_connection, DBConnectionException
+from src.api.app import process_query, get_db_connection, DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import (
@@ -70,7 +70,7 @@ def mock_env():
 
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Creates DB connection")
-@patch("src.api.routes.Connection", autospec=True)
+@patch("src.api.app.Connection", autospec=True)
 def test_get_db_connection(mock_conn, mock_env, client):
     get_db_connection()
     print(mock_conn.call_args)
@@ -89,7 +89,7 @@ def test_db_error(mock_env, client):
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Query processor returns correctly formatted dict")
 def test_process_query(client):
-    with patch("src.api.routes.get_db_connection") as mock_conn:
+    with patch("src.api.app.get_db_connection") as mock_conn:
         mock_conn().run.side_effect = db_data
         mock_conn().columns = sample_headers
         result = process_query("test query")
@@ -99,7 +99,7 @@ def test_process_query(client):
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Query processor uses parameters")
 def test_query_parameters(mock_env, client):
-    with patch("src.api.routes.Connection", autospec=True) as mock_conn:
+    with patch("src.api.app.Connection", autospec=True) as mock_conn:
         mock_conn().columns = sample_headers
         mock_conn().run.side_effect = db_data_params
         result = process_query("test params", param1="x")
@@ -110,7 +110,7 @@ def test_query_parameters(mock_env, client):
 @pytest.mark.describe("Routes")
 @pytest.mark.it("/api/categories")
 def test_categories(client):
-    with patch("src.api.routes.process_query", side_effect=dummy_process):
+    with patch("src.api.app.process_query", side_effect=dummy_process):
         result = client.get("/api/categories")
         assert result.json() == categories_result
 
@@ -118,7 +118,7 @@ def test_categories(client):
 @pytest.mark.describe("Routes")
 @pytest.mark.it("/api/products")
 def test_get_products_returns_products(client):
-    with patch("src.api.routes.process_query", side_effect=dummy_process):
+    with patch("src.api.app.process_query", side_effect=dummy_process):
         result = client.get("/api/products")
         assert result.json() == products_expected
 
@@ -126,7 +126,7 @@ def test_get_products_returns_products(client):
 @pytest.mark.describe("Routes")
 @pytest.mark.it("/api/products/{product_id}")
 def test_products_id(client):
-    with patch("src.api.routes.process_query", side_effect=dummy_process):
+    with patch("src.api.app.process_query", side_effect=dummy_process):
         result = client.get("/api/products/7")
         assert result.json() == products_expected[1]
 
@@ -134,7 +134,7 @@ def test_products_id(client):
 @pytest.mark.describe("Routes")
 @pytest.mark.it("/users")
 def test_users(client):
-    with patch("src.api.routes.process_query", side_effect=dummy_process):
+    with patch("src.api.app.process_query", side_effect=dummy_process):
         result = client.get("/api/users")
         res_list = result.json()
         assert len(res_list) == 3
@@ -148,7 +148,7 @@ def test_users(client):
 def test_get_user_average_calculates_average_one_purchase(client):
     patch_return = single_sale
     with patch(
-        "src.api.routes.process_query", return_value=patch_return
+        "src.api.app.process_query", return_value=patch_return
     ) as mock_process:
         expected = {"user": 10, "average_spend": 101.00}
         expected_query = query_strings["sales_average"]
@@ -161,7 +161,7 @@ def test_get_user_average_calculates_average_one_purchase(client):
 @pytest.mark.it("/users/{user_id}/average_spend - many purchases")
 def test_get_user_average_correctly_calculates_average(client):
     patch_return = multiple_sales
-    with patch("src.api.routes.process_query", return_value=patch_return):
+    with patch("src.api.app.process_query", return_value=patch_return):
         expected = {"user": 10, "average_spend": 95.67}
         result = client.get("/api/users/10/average_spend")
         assert result.json() == expected
@@ -171,7 +171,7 @@ def test_get_user_average_correctly_calculates_average(client):
 @pytest.mark.it("/users/{user_id}/sales?...")
 def test_user_sales(client):
     patch_results = [users_results, user_sales_results]
-    with patch("src.api.routes.process_query", side_effect=patch_results):
+    with patch("src.api.app.process_query", side_effect=patch_results):
         result = client.get(
             "/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01"
         )
