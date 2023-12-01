@@ -179,25 +179,36 @@ def test_get_user_average_correctly_calculates_average(client):
         assert result.json() == expected
 
 
-# @pytest.mark.describe("Routes")
-# @pytest.mark.it("/users/{user_id}/sales?...")
-# def test_user_sales(client):
-#     patch_results = [users_results, user_sales_results]
-#     with patch("src.api.routes.process_query", side_effect=patch_results):
-#         result = client.get('/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01')
-#         result_list = result.json()
-#         expected = {
-#             "user_id": 7,
-#             "sales_id": 373,
-#             "product_id": 9,
-#             "transaction_ts": "2022-10-06T11:34:50.096Z",
-#             "product_title": "Bespoke Wooden Bike",
-#             "cost": 393.000000000000000000000000000000,
-#             "category": "Garden",
-#         }
-#         assert len(result_list) == 2
-#         assert result_list[1] == expected
-#         assert result_list[0]["sales_id"] == 408
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/users/{user_id}/sales?...")
+def test_user_sales(client):
+    patch_results = [users_results, user_sales_results]
+    with patch("src.api.routes.process_query", side_effect=patch_results):
+        result = client.get('/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01')
+        result_list = result.json()
+        expected = {
+            "user_id": 7,
+            "sales_id": 373,
+            "product_id": 9,
+            "transaction_ts": "2022-10-06T11:34:50.096Z",
+            "product_title": "Bespoke Wooden Bike",
+            "cost": 393.000000000000000000000000000000,
+            "category": "Garden",
+        }
+        assert len(result_list) == 2
+        assert result_list[1] == expected
+        assert result_list[0]["sales_id"] == 408
+
+
+@pytest.mark.describe('Integration tests')
+@pytest.mark.it('Correct response for user sales')
+def test_user_sales_integration(client):
+    result = client.get('/api/users/3/sales?date_from=2022-10-01&date_to=2022-10-11')
+    result_list = result.json()
+    assert len(result_list) == 5
+    sale_ids = {s['sales_id'] for s in result_list}
+    assert sale_ids == set([307, 519, 407, 421, 46])
+
 
 
 # @pytest.mark.describe("Integration tests")

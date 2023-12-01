@@ -23,6 +23,13 @@ from pg8000.native import Connection, Error, DatabaseError
 from src.api.app import app
 from src.data.sql import query_strings
 import os
+from typing import TypedDict
+
+class Params(TypedDict, total=False):
+    user_id: int
+    product_id: int
+    date_from: str
+    date_to: str
 
 
 class DBConnectionException(Exception):
@@ -62,7 +69,7 @@ def get_db_connection() -> Connection:
         raise DBConnectionException(e)
 
 
-def process_query(query: str, **kwargs: int) -> list[dict]:
+def process_query(query: str, **kwargs: Params) -> list[dict]:
     """Gets a connection, executes a query, closes connection.
 
     Pass in a valid query string and any query parameters.
@@ -234,6 +241,7 @@ def get_users() -> list[dict]:
     return process_query(query)
 
 
+@app.get('/api/users/{user_id}/sales')
 def get_user_sales(user_id: int, date_from: str, date_to: str):
     """Gets sales for specific user between two dates
 
@@ -261,11 +269,12 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
     check_users = process_query(query_strings["users"])
-    present = [v for c in check_users.json if (v := c["id"]) == user_id]
+    present = [v for c in check_users if (v := c["id"]) == user_id]
     if len(present) == 1:
         query = query_strings["user_sales"]
+        date_limit = f'{date_to} 23:59:59.99'
         return process_query(
-            query, user_id=user_id, date_from=date_from, date_to=date_to
+            query, user_id=user_id, date_from=date_from, date_to=date_limit
         )
     else:
         return {"user_id": user_id, "query_error": "User does not exist"}
