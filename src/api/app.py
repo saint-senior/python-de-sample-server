@@ -9,22 +9,6 @@ from the root directory.
 
 Then navigate to localhost:8000/docs to see the OpenAPI documentation,
 or navigate to localhost:8000/api/<route> to see an API request result.
-
-Classes:
-    DBConnectionException: custom exception for database issues.
-    Query strings are stored in data/sql.py.
-
-Functions:
-    get_db_connection: returns pg8000 Native Connection.
-    process_query: helper function to execute supplied SQL.
-    get_categories: handles the /categories route.
-    get_products: handles the /products route.
-    get_product: handles the /products/{product_id} route.
-    get_users: handles the /users route.
-    get_user_sales: handles the /users/{user_id}/sales route.
-    get_user_sales_latest: handles the /users/{user_id}/sales/latest route.
-    get_user_average_spend: handles the /users/{user_id}/average_spend route
-
 """
 from src.data.sql import query_strings
 from dotenv import load_dotenv

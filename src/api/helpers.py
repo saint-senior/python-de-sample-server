@@ -4,9 +4,31 @@ import os
 from typing import TypedDict
 import logging
 
-logging.basicConfig(level=logging.DEBUG)
+
+# Logging config
+logger = logging.getLogger("App")
+
+file_loc = "./logs/app.log"
+
+log_levels = {
+    "error": logging.ERROR,
+    "warn": logging.WARN,
+    "info": logging.INFO,
+    "debug": logging.DEBUG,
+}
+
+log_level = log_levels[os.environ.get("LOG_LEVEL", "debug")]
+
+file_handler = logging.FileHandler(file_loc)
+logger.setLevel(log_level)
+file_formatter = logging.Formatter(
+    "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+)
+file_handler.setFormatter(file_formatter)
+logger.addHandler(file_handler)
 
 
+# Errors
 class DBConnectionException(Exception):
     """Wraps pg8000.native Error or DatabaseError."""
 
@@ -16,6 +38,7 @@ class DBConnectionException(Exception):
         super().__init__(self.message)
 
 
+# Request Parameters
 class Params(TypedDict, total=False):
     """Parameter types for standard query processing."""
 
@@ -25,6 +48,7 @@ class Params(TypedDict, total=False):
     date_to: str
 
 
+# Helper functions
 def get_db_connection() -> Connection:
     """Gets a Connection to the database.
 

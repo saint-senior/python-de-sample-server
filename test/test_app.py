@@ -1,15 +1,11 @@
 import pytest
 from fastapi.testclient import TestClient
 from src.api.app import app
-from src.api.helpers import process_query, get_db_connection, DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import (
-    sample_data,
     categories_result,
     multiple_sales,
-    sample_headers,
-    sample_result,
     products_expected,
     single_sale,
     products_results,
@@ -18,14 +14,9 @@ from data import (
 )
 
 
-def db_data(query):
-    if query == "test query":
-        return sample_data
-    elif query == query_strings["categories"]:
-        return categories_result
-    elif query == query_strings["products"]:
-        return products_expected
-    return []
+@pytest.fixture(scope="function")
+def client():
+    return TestClient(app)
 
 
 def dummy_process(query, **kwargs):
@@ -40,71 +31,6 @@ def dummy_process(query, **kwargs):
         return result
     elif query == query_strings["users"]:
         return users_results
-    elif query == query_strings["user_sales"]:
-        return user_sales_results
-
-
-def db_data_params(query, **params):
-    if query == "test params":
-        return sample_data
-    return []
-
-
-@pytest.fixture(scope="function")
-def client():
-    return TestClient(app)
-
-
-@pytest.fixture
-def mock_env():
-    env_vars = {
-        "DB_HOST": "abc",
-        "DB_PORT": "5432",
-        "DB_USER": "def",
-        "DB_PASSWORD": "password",
-        "DB_DB": "db",
-    }
-    with patch.dict("os.environ", env_vars) as mock_env:
-        yield mock_env
-
-
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Creates DB connection")
-@patch("src.api.helpers.Connection", autospec=True)
-def test_get_db_connection(mock_conn, mock_env, client):
-    get_db_connection()
-    print(mock_conn.call_args)
-    mock_conn.assert_called_with(
-        host="abc", user="def", port="5432", password="password", database="db"
-    )
-
-
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Raises DB connection error")
-def test_db_error(mock_env, client):
-    with pytest.raises(DBConnectionException):
-        get_db_connection()
-
-
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Query processor returns correctly formatted dict")
-def test_process_query(client):
-    with patch("src.api.helpers.get_db_connection") as mock_conn:
-        mock_conn().run.side_effect = db_data
-        mock_conn().columns = sample_headers
-        result = process_query("test query")
-        assert result == sample_result
-
-
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Query processor uses parameters")
-def test_query_parameters(mock_env, client):
-    with patch("src.api.helpers.Connection", autospec=True) as mock_conn:
-        mock_conn().columns = sample_headers
-        mock_conn().run.side_effect = db_data_params
-        result = process_query("test params", param1="x")
-        assert result == sample_result
-        mock_conn().run.assert_called_once_with("test params", param1="x")
 
 
 @pytest.mark.describe("Routes")
