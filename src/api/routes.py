@@ -210,7 +210,13 @@ def get_product(product_id: int) -> dict:
         }
     """
     query = query_strings["product"]
-    return process_query(query, product_id=product_id)
+    res = process_query(query, product_id=product_id)
+    if len(res) == 1:
+        return res[0]
+    elif len(res) == 0:
+        return {}
+    else:
+        return {'product_id': product_id, 'error': 'Ambiguous result - check database'}
 
 
 @app.get("/api/users")

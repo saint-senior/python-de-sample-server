@@ -37,7 +37,7 @@ def dummy_process(query, **kwargs):
         ((key, param),) = kwargs.items()
         result = [p for p in products_results if p["id"] == int(param)]
         assert len(result) == 1
-        return result[0]
+        return result
     elif query == query_strings["users"]:
         return users_results
     elif query == query_strings["user_sales"]:
