@@ -25,6 +25,7 @@ from src.data.sql import query_strings
 import os
 from typing import TypedDict
 
+
 class Params(TypedDict, total=False):
     user_id: int
     product_id: int
@@ -241,7 +242,7 @@ def get_users() -> list[dict]:
     return process_query(query)
 
 
-@app.get('/api/users/{user_id}/sales')
+@app.get("/api/users/{user_id}/sales")
 def get_user_sales(user_id: int, date_from: str, date_to: str):
     """Gets sales for specific user between two dates
 
@@ -272,7 +273,7 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
     present = [v for c in check_users if (v := c["id"]) == user_id]
     if len(present) == 1:
         query = query_strings["user_sales"]
-        date_limit = f'{date_to} 23:59:59.99'
+        date_limit = f"{date_to} 23:59:59.99"
         return process_query(
             query, user_id=user_id, date_from=date_from, date_to=date_limit
         )
@@ -280,7 +281,7 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         return {"user_id": user_id, "query_error": "User does not exist"}
 
 
-@app.get('/api/users/{user_id}/sales/latest')
+@app.get("/api/users/{user_id}/sales/latest")
 def get_user_sales_latest(user_id: int):
     """Gets latest sales for user up to maximum of five
 

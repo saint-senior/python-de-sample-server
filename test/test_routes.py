@@ -1,18 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from src.api.app import app
-from src.api.routes import (
-    # get_products,
-    get_categories,
-    # get_user_average_spend,
-    process_query,
-    get_db_connection,
-    DBConnectionException,
-    # get_product,
-    # get_users,
-    # get_user_sales,
-    # get_user_sales_latest,
-)
+from src.api.routes import process_query, get_db_connection, DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import (
@@ -27,7 +16,6 @@ from data import (
     users_results,
     user_sales_results,
 )
-from dotenv import load_dotenv
 
 
 def db_data(query):
@@ -184,7 +172,9 @@ def test_get_user_average_correctly_calculates_average(client):
 def test_user_sales(client):
     patch_results = [users_results, user_sales_results]
     with patch("src.api.routes.process_query", side_effect=patch_results):
-        result = client.get('/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01')
+        result = client.get(
+            "/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01"
+        )
         result_list = result.json()
         expected = {
             "user_id": 7,
@@ -200,20 +190,20 @@ def test_user_sales(client):
         assert result_list[0]["sales_id"] == 408
 
 
-@pytest.mark.describe('Integration tests')
-@pytest.mark.it('Correct response for user sales')
+@pytest.mark.describe("Integration tests")
+@pytest.mark.it("Correct response for user sales")
 def test_user_sales_integration(client):
-    result = client.get('/api/users/3/sales?date_from=2022-10-01&date_to=2022-10-11')
+    result = client.get("/api/users/3/sales?date_from=2022-10-01&date_to=2022-10-11")
     result_list = result.json()
     assert len(result_list) == 5
-    sale_ids = {s['sales_id'] for s in result_list}
+    sale_ids = {s["sales_id"] for s in result_list}
     assert sale_ids == set([307, 519, 407, 421, 46])
 
 
 @pytest.mark.describe("Integration tests")
 @pytest.mark.it("Empty response for sales dates out of range")
 def test_sales_dates(client):
-    result = client.get('/api/users/3/sales?date_from=2023-10-01&date_to=2023-10-11')
+    result = client.get("/api/users/3/sales?date_from=2023-10-01&date_to=2023-10-11")
     result_list = result.json()
     assert len(result_list) == 0
 
@@ -221,7 +211,7 @@ def test_sales_dates(client):
 @pytest.mark.describe("Integration tests")
 @pytest.mark.it("Error response for nonexistent user")
 def test_nonexistent_user(client):
-    result = client.get('/api/users/777/sales?date_from=2022-10-01&date_to=2022-10-11')
+    result = client.get("/api/users/777/sales?date_from=2022-10-01&date_to=2022-10-11")
     result_val = result.json()
     assert result_val == {"user_id": 777, "query_error": "User does not exist"}
 
@@ -229,10 +219,10 @@ def test_nonexistent_user(client):
 @pytest.mark.describe("Integration tests")
 @pytest.mark.it("Latest sales for user")
 def test_latest(client):
-    result = client.get('/api/users/7/sales/latest')
+    result = client.get("/api/users/7/sales/latest")
     result_list = result.json()
     assert len(result_list) == 5
     assert result_list[0]["transaction_ts"] == "2023-01-23T10:08:26.341000"
     assert result_list[4]["product_title"] == "Refined Steel Sausages"
-    err = client.get('/api/users/777/sales/latest')
+    err = client.get("/api/users/777/sales/latest")
     assert err.json() == {"user_id": 777, "query_error": "User does not exist"}
