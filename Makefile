@@ -83,6 +83,10 @@ run-checks: security-test run-black unit-test check-coverage
 
 ##########################################################
 
+## Start server
+start-server:
+	$(call execute_in_env, PYTHONPATH=${PYTHONPATH} uvicorn src.api.app:app --reload)
+
 
 
 

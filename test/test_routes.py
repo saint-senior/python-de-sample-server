@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 from src.api.app import app
-from src.api.app import process_query, get_db_connection, DBConnectionException
+from src.api.helpers import process_query, get_db_connection, DBConnectionException
 from unittest.mock import patch
 from src.data.sql import query_strings
 from data import (
@@ -70,7 +70,7 @@ def mock_env():
 
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Creates DB connection")
-@patch("src.api.app.Connection", autospec=True)
+@patch("src.api.helpers.Connection", autospec=True)
 def test_get_db_connection(mock_conn, mock_env, client):
     get_db_connection()
     print(mock_conn.call_args)
@@ -89,7 +89,7 @@ def test_db_error(mock_env, client):
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Query processor returns correctly formatted dict")
 def test_process_query(client):
-    with patch("src.api.app.get_db_connection") as mock_conn:
+    with patch("src.api.helpers.get_db_connection") as mock_conn:
         mock_conn().run.side_effect = db_data
         mock_conn().columns = sample_headers
         result = process_query("test query")
@@ -99,7 +99,7 @@ def test_process_query(client):
 @pytest.mark.describe("Helpers")
 @pytest.mark.it("Query processor uses parameters")
 def test_query_parameters(mock_env, client):
-    with patch("src.api.app.Connection", autospec=True) as mock_conn:
+    with patch("src.api.helpers.Connection", autospec=True) as mock_conn:
         mock_conn().columns = sample_headers
         mock_conn().run.side_effect = db_data_params
         result = process_query("test params", param1="x")
@@ -147,9 +147,7 @@ def test_users(client):
 @pytest.mark.it("/users/{user_id}/average_spend - single purchase")
 def test_get_user_average_calculates_average_one_purchase(client):
     patch_return = single_sale
-    with patch(
-        "src.api.app.process_query", return_value=patch_return
-    ) as mock_process:
+    with patch("src.api.app.process_query", return_value=patch_return) as mock_process:
         expected = {"user": 10, "average_spend": 101.00}
         expected_query = query_strings["sales_average"]
         result = client.get("/api/users/10/average_spend")

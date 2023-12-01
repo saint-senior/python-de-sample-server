@@ -1,20 +1,13 @@
-"""Defines the functionality for the API routes.
-
-Each route is invoked by the Connexion library from the
-OperationId parameter included in the OpenAPI specification.
-
-The entry point for this FastAPI service.
+"""Defines the entrypoint and functionality for the API routes.
 
 The API server is started by running this file directly
-from Python. The API is specified in the OpenAPI file
-swagger.yml in this directory. The routes are defined by
-the Connexion library in routes.py.
+from Python. 
 
 Run:
-    python src/api/app.py
+    make start-server
 from the root directory.
 
-Then navigate to localhost:8000/api/ui to see the API documentation,
+Then navigate to localhost:8000/docs to see the OpenAPI documentation,
 or navigate to localhost:8000/api/<route> to see an API request result.
 
 Classes:
@@ -33,103 +26,17 @@ Functions:
     get_user_average_spend: handles the /users/{user_id}/average_spend route
 
 """
-from pg8000.native import Connection, Error, DatabaseError
 from src.data.sql import query_strings
-import os
-from typing import TypedDict
-import logging
 from dotenv import load_dotenv
 from fastapi import FastAPI
+from src.api.helpers import process_query
 
-logging.basicConfig(level=logging.DEBUG)
 
 load_dotenv()
 
 PORT = 8000
 
 app = FastAPI()
-
-
-class Params(TypedDict, total=False):
-    user_id: int
-    product_id: int
-    date_from: str
-    date_to: str
-
-
-class DBConnectionException(Exception):
-    """Wraps pg8000.native Error or DatabaseError."""
-
-    def __init__(self, e):
-        """Initialise with provided error message."""
-        self.message = str(e)
-        super().__init__(self.message)
-
-
-def get_db_connection() -> Connection:
-    """Gets a Connection to the database.
-
-    Credentials are retrieved from environment variables.
-
-    Returns:
-        a database connection
-
-    Raises:
-        DBConnectionException
-    """
-    try:
-        DB_HOST = os.environ["DB_HOST"]
-        DB_PORT = os.environ["DB_PORT"]
-        DB_USER = os.environ["DB_USER"]
-        DB_PASSWORD = os.environ["DB_PASSWORD"]
-        DB_DB = os.environ["DB_DB"]
-        return Connection(
-            host=DB_HOST,
-            user=DB_USER,
-            port=DB_PORT,
-            password=DB_PASSWORD,
-            database=DB_DB,
-        )
-    except (Error, DatabaseError) as e:
-        raise DBConnectionException(e)
-
-
-def process_query(query: str, **kwargs: Params) -> list[dict]:
-    """Gets a connection, executes a query, closes connection.
-
-    Pass in a valid query string and any query parameters.
-
-    Args:
-        query (string): a valid SQL query.
-
-    Keyword Arguments:
-        kwargs: a tuple of SQL parameters e.g. user_id=3
-
-    Returns:
-        a response containing query results.
-
-        Example:
-        [
-            {"category_id": 3, "category_name": "Books"},
-            {"category_id": 7, "category_name": "Movies"}
-        ]
-
-    Raises:
-        RuntimeError
-    """
-    try:
-        conn = get_db_connection()
-        result = conn.run(query, **kwargs)
-        columns = [c["name"] for c in conn.columns]
-    except DBConnectionException as e:
-        raise RuntimeError(e)
-    finally:
-        conn.close()
-    if result and "id" in result:
-        result_sorted = sorted(result, key=lambda r: r["id"])
-    else:
-        result_sorted = result
-    return [dict(zip(columns, r)) for r in result_sorted]
 
 
 @app.get("/api/categories")
@@ -240,7 +147,7 @@ def get_product(product_id: int) -> dict:
     elif len(res) == 0:
         return {}
     else:
-        return {'product_id': product_id, 'error': 'Ambiguous result - check database'}
+        return {"product_id": product_id, "error": "Ambiguous result - check database"}
 
 
 @app.get("/api/users")
