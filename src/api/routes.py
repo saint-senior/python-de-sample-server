@@ -280,33 +280,34 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         return {"user_id": user_id, "query_error": "User does not exist"}
 
 
-# def get_user_sales_latest(user_id):
-#     """Gets latest sales for user up to maximum of five
+@app.get('/api/users/{user_id}/sales/latest')
+def get_user_sales_latest(user_id: int):
+    """Gets latest sales for user up to maximum of five
 
-#     Returns error response if user does not exist. Returns
-#     empty list if no sales.
+    Returns error response if user does not exist. Returns
+    empty list if no sales.
 
-#     Args:
-#         user_id (int): valid user identifier
+    Args:
+        user_id (int): valid user identifier
 
-#     Returns:
-#         (Response) Result of query, or
-#         (Response) Error response.
-#         Examples:
-#         [
-#             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
-#             'category': 'Movies', 'product_title': 'Awesome',
-#             'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
-#             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
-#             'category': 'Books', 'product_title': 'Wow',
-#             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
-#         ]
-#         {'user_id': 789, 'query_error': 'User does not exist'}
-#     """
-#     check_users = process_query(query_strings["users"])
-#     present = [v for c in check_users.json if (v := c["id"]) == user_id]
-#     if len(present) == 1:
-#         query = query_strings["latest_sales"]
-#         return process_query(query, user_id=user_id)
-#     else:
-#         return jsonify({"user_id": user_id, "query_error": "User does not exist"})
+    Returns:
+        (Response) Result of query, or
+        (Response) Error response.
+        Examples:
+        [
+            {'user_id': 5, 'sales_id': 14, 'product_id': 14,
+            'category': 'Movies', 'product_title': 'Awesome',
+            'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
+            {'user_id': 5, 'sales_id': 272, 'product_id': 3,
+            'category': 'Books', 'product_title': 'Wow',
+            'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
+        ]
+        {'user_id': 789, 'query_error': 'User does not exist'}
+    """
+    check_users = process_query(query_strings["users"])
+    present = [v for c in check_users if (v := c["id"]) == user_id]
+    if len(present) == 1:
+        query = query_strings["latest_sales"]
+        return process_query(query, user_id=user_id)
+    else:
+        return {"user_id": user_id, "query_error": "User does not exist"}

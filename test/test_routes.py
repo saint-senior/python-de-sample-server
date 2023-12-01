@@ -226,16 +226,13 @@ def test_nonexistent_user(client):
     assert result_val == {"user_id": 777, "query_error": "User does not exist"}
 
 
-# @pytest.mark.describe("Integration tests")
-# @pytest.mark.it("Latest sales for user")
-# def test_latest():
-#     app = Flask("IntegrationTest")
-#     with app.client():
-#         load_dotenv()
-#         result = get_user_sales_latest(7)
-#         result_list = result.json
-#         assert len(result_list) == 5
-#         assert result_list[0]["transaction_ts"] == "Mon, 23 Jan 2023 10:08:26 GMT"
-#         assert result_list[4]["product_title"] == "Refined Steel Sausages"
-#         err = result = get_user_sales_latest(87)
-#         assert err.json == {"user_id": 87, "query_error": "User does not exist"}
+@pytest.mark.describe("Integration tests")
+@pytest.mark.it("Latest sales for user")
+def test_latest(client):
+    result = client.get('/api/users/7/sales/latest')
+    result_list = result.json()
+    assert len(result_list) == 5
+    assert result_list[0]["transaction_ts"] == "2023-01-23T10:08:26.341000"
+    assert result_list[4]["product_title"] == "Refined Steel Sausages"
+    err = client.get('/api/users/777/sales/latest')
+    assert err.json() == {"user_id": 777, "query_error": "User does not exist"}
