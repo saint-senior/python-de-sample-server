@@ -210,27 +210,20 @@ def test_user_sales_integration(client):
     assert sale_ids == set([307, 519, 407, 421, 46])
 
 
-
-# @pytest.mark.describe("Integration tests")
-# @pytest.mark.it("Empty response for sales dates out of range")
-# def test_sales_dates():
-#     app = Flask("IntegrationTest")
-#     with app.client():
-#         load_dotenv()
-#         result = get_user_sales(7, "2023-10-01", "2023-11-01")
-#         result_list = result.json
-#         assert len(result_list) == 0
+@pytest.mark.describe("Integration tests")
+@pytest.mark.it("Empty response for sales dates out of range")
+def test_sales_dates(client):
+    result = client.get('/api/users/3/sales?date_from=2023-10-01&date_to=2023-10-11')
+    result_list = result.json()
+    assert len(result_list) == 0
 
 
-# @pytest.mark.describe("Integration tests")
-# @pytest.mark.it("Error response for nonexistent user")
-# def test_nonexistent_user():
-#     app = Flask("IntegrationTest")
-#     with app.client():
-#         load_dotenv()
-#         result = get_user_sales(777, "2022-10-01", "2022-11-01")
-#         result_val = result.json
-#         assert result_val == {"user_id": 777, "query_error": "User does not exist"}
+@pytest.mark.describe("Integration tests")
+@pytest.mark.it("Error response for nonexistent user")
+def test_nonexistent_user(client):
+    result = client.get('/api/users/777/sales?date_from=2022-10-01&date_to=2022-10-11')
+    result_val = result.json()
+    assert result_val == {"user_id": 777, "query_error": "User does not exist"}
 
 
 # @pytest.mark.describe("Integration tests")
