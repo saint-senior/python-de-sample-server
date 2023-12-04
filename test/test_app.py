@@ -1,5 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
+from fastapi import Response
 from src.api.app import app
 from unittest.mock import patch
 from src.data.sql import query_strings
@@ -93,9 +94,9 @@ def test_get_user_average_correctly_calculates_average(client):
 
 @pytest.mark.describe("Routes")
 @pytest.mark.it("/users/{user_id}/sales?...")
-def test_user_sales(client):
-    patch_results = [users_results, user_sales_results]
-    with patch("src.api.app.process_query", side_effect=patch_results):
+@patch("src.api.app.check_user", return_value=[3])
+def test_user_sales(mock_check, client):
+    with patch("src.api.app.process_query", return_value=user_sales_results):
         result = client.get(
             "/api/users/3/sales?date_from=2022-10-01&date_to=2022-11-01"
         )
@@ -135,9 +136,11 @@ def test_sales_dates(client):
 @pytest.mark.describe("Integration tests")
 @pytest.mark.it("Error response for nonexistent user")
 def test_nonexistent_user(client):
-    result = client.get("/api/users/777/sales?date_from=2022-10-01&date_to=2022-10-11")
-    result_val = result.json()
-    assert result_val == {"user_id": 777, "query_error": "User does not exist"}
+    res = client.get("/api/users/777/sales?date_from=2022-10-01&date_to=2022-10-11")
+    assert res.status_code == 404
+    assert res.json() == {
+        "detail": "No instance of user was found in the database with id 777."
+    }
 
 
 @pytest.mark.describe("Integration tests")
@@ -149,4 +152,7 @@ def test_latest(client):
     assert result_list[0]["transaction_ts"] == "2023-01-23T10:08:26.341000"
     assert result_list[4]["product_title"] == "Refined Steel Sausages"
     err = client.get("/api/users/777/sales/latest")
-    assert err.json() == {"user_id": 777, "query_error": "User does not exist"}
+    assert err.status_code == 404
+    assert err.json() == {
+        "detail": "No instance of user was found in the database with id 777."
+    }

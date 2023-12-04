@@ -3,6 +3,8 @@ from pg8000.native import Connection, Error, DatabaseError
 import os
 from typing import TypedDict
 import logging
+from src.data.sql import query_strings
+from fastapi import HTTPException
 
 
 # Logging config
@@ -35,6 +37,26 @@ class DBConnectionException(Exception):
     def __init__(self, e):
         """Initialise with provided error message."""
         self.message = str(e)
+        super().__init__(self.message)
+
+
+class ItemNotFoundException(Exception):
+    """Encapsulates an error following null results"""
+
+    def __init__(self, item_name: str, item_id: int = None) -> None:
+        """Initialise with provided error message."""
+        m1 = f"No instance of {item_name} was found in the database"
+        m2 = f" with id {item_id}." if item_id else "."
+        self.message = f"{m1}{m2}"
+        super().__init__(self.message)
+
+
+class NoSuchUserException(Exception):
+    """Encapsulates an error if no user found"""
+
+    def __init__(self, user_id: int) -> None:
+        """Initialise with provided error message."""
+        self.message = f"No user with id {user_id} was found in the database"
         super().__init__(self.message)
 
 
@@ -74,6 +96,7 @@ def get_db_connection() -> Connection:
             database=DB_DB,
         )
     except (Error, DatabaseError) as e:
+        logger.error(f"Failed to connect to database: {e}")
         raise DBConnectionException(e)
 
 
@@ -104,8 +127,6 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
         conn = get_db_connection()
         result = conn.run(query, **kwargs)
         columns = [c["name"] for c in conn.columns]
-    except DBConnectionException as e:
-        raise RuntimeError(e)
     finally:
         conn.close()
     if result and "id" in result:
@@ -113,3 +134,18 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
     else:
         result_sorted = result
     return [dict(zip(columns, r)) for r in result_sorted]
+
+
+def check_user(user_id: int) -> list[int]:
+    try:
+        check_users = process_query(query_strings["users"])
+        present = [v for c in check_users if (v := c["id"]) == user_id]
+        if len(present) == 0:
+            raise ItemNotFoundException("user", user_id)
+        return present
+    except DBConnectionException as d:
+        logger.info("Connection exception while checking user exists")
+        raise HTTPException(status_code=500, detail=d)
+    except ItemNotFoundException as i:
+        logger.info(f"No user: {i}")
+        raise HTTPException(status_code=404, detail=str(i))

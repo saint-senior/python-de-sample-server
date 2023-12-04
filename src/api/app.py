@@ -12,8 +12,14 @@ or navigate to localhost:8000/api/<route> to see an API request result.
 """
 from src.data.sql import query_strings
 from dotenv import load_dotenv
-from fastapi import FastAPI
-from src.api.helpers import process_query
+from fastapi import FastAPI, HTTPException
+from src.api.helpers import (
+    process_query,
+    logger,
+    DBConnectionException,
+    ItemNotFoundException,
+    check_user,
+)
 
 
 load_dotenv()
@@ -45,7 +51,16 @@ def get_categories() -> list[dict]:
         ]
     """
     query = query_strings["categories"]
-    return process_query(query)
+    try:
+        result = process_query(query)
+        if len(result) == 0:
+            raise ItemNotFoundException("categories")
+        return result
+    except DBConnectionException as d:
+        raise HTTPException(status_code=500, detail=d)
+    except ItemNotFoundException as i:
+        logger.info(f"No categories: {i}")
+        raise HTTPException(status_code=404, detail=i)
 
 
 @app.get("/api/products")
@@ -69,7 +84,16 @@ def get_products() -> list[dict]:
         ]
     """
     query = query_strings["products"]
-    return process_query(query)
+    try:
+        result = process_query(query)
+        if len(result) == 0:
+            raise ItemNotFoundException("products")
+        return result
+    except DBConnectionException as d:
+        raise HTTPException(status_code=500, detail=d)
+    except ItemNotFoundException as i:
+        logger.info(f"No products: {i}")
+        raise HTTPException(status_code=404, detail=i)
 
 
 @app.get("/api/users/{user_id}/average_spend")
@@ -92,6 +116,8 @@ def get_user_average_spend(user_id: int) -> dict:
     try:
         query = query_strings["sales_average"]
         sales = process_query(query, user_id=user_id)
+        if len(sales) == 0:
+            raise ItemNotFoundException("user", "user_id")
         spends = [s["cost"] for s in sales]
         total = 0
         count = 0
@@ -101,6 +127,11 @@ def get_user_average_spend(user_id: int) -> dict:
         return {"user": user_id, "average_spend": round(total / count, 2)}
     except (KeyError, IndexError):
         return {"user": user_id, "query_error": "User does not exist"}
+    except DBConnectionException as d:
+        raise HTTPException(status_code=500, detail=d)
+    except ItemNotFoundException as i:
+        logger.info(f"No sales for user: {i}")
+        raise HTTPException(status_code=404, detail=i)
 
 
 @app.get("/api/products/{product_id}")
@@ -125,13 +156,22 @@ def get_product(product_id: int) -> dict:
         }
     """
     query = query_strings["product"]
-    res = process_query(query, product_id=product_id)
-    if len(res) == 1:
-        return res[0]
-    elif len(res) == 0:
-        return {}
-    else:
-        return {"product_id": product_id, "error": "Ambiguous result - check database"}
+    try:
+        res = process_query(query, product_id=product_id)
+        if len(res) == 0:
+            raise ItemNotFoundException("product", "product_id")
+        if len(res) == 1:
+            return res[0]
+        else:
+            return {
+                "product_id": product_id,
+                "error": "Ambiguous result - check database",
+            }
+    except DBConnectionException as d:
+        raise HTTPException(status_code=500, detail=d)
+    except ItemNotFoundException as i:
+        logger.info(f"No product: {i}")
+        raise HTTPException(status_code=404, detail=i)
 
 
 @app.get("/api/users")
@@ -160,7 +200,16 @@ def get_users() -> list[dict]:
         ]
     """
     query = query_strings["users"]
-    return process_query(query)
+    try:
+        resp = process_query(query)
+        if len(resp) == 0:
+            raise ItemNotFoundException("users")
+        return resp
+    except DBConnectionException as d:
+        raise HTTPException(status_code=500, detail=d)
+    except ItemNotFoundException as i:
+        logger.info(f"No user: {i}")
+        raise HTTPException(status_code=404, detail=i)
 
 
 @app.get("/api/users/{user_id}/sales")
@@ -190,16 +239,17 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
-    check_users = process_query(query_strings["users"])
-    present = [v for c in check_users if (v := c["id"]) == user_id]
+    present = check_user(user_id)
     if len(present) == 1:
         query = query_strings["user_sales"]
         date_limit = f"{date_to} 23:59:59.99"
-        return process_query(
-            query, user_id=user_id, date_from=date_from, date_to=date_limit
-        )
-    else:
-        return {"user_id": user_id, "query_error": "User does not exist"}
+        try:
+            return process_query(
+                query, user_id=user_id, date_from=date_from, date_to=date_limit
+            )
+        except DBConnectionException as d:
+            logger.info("Connection exception while querying sales")
+            raise HTTPException(status_code=500, detail=d)
 
 
 @app.get("/api/users/{user_id}/sales/latest")
@@ -226,10 +276,11 @@ def get_user_sales_latest(user_id: int):
         ]
         {'user_id': 789, 'query_error': 'User does not exist'}
     """
-    check_users = process_query(query_strings["users"])
-    present = [v for c in check_users if (v := c["id"]) == user_id]
+    present = check_user(user_id)
     if len(present) == 1:
         query = query_strings["latest_sales"]
-        return process_query(query, user_id=user_id)
-    else:
-        return {"user_id": user_id, "query_error": "User does not exist"}
+        try:
+            return process_query(query, user_id=user_id)
+        except DBConnectionException as d:
+            logger.info("Connection exception while querying latest sales")
+            raise HTTPException(status_code=500, detail=d)
