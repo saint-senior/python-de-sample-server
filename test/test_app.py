@@ -1,6 +1,5 @@
 import pytest
 from fastapi.testclient import TestClient
-from fastapi import Response
 from src.api.app import app
 from unittest.mock import patch
 from src.data.sql import query_strings
@@ -13,6 +12,7 @@ from data import (
     users_results,
     user_sales_results,
 )
+from src.api.helpers import DBConnectionException
 
 
 @pytest.fixture(scope="function")
@@ -40,6 +40,16 @@ def test_categories(client):
     with patch("src.api.app.process_query", side_effect=dummy_process):
         result = client.get("/api/categories")
         assert result.json() == categories_result
+
+
+@pytest.mark.describe("Routes")
+@pytest.mark.it("/api/categories 500 response")
+@patch('src.api.helpers.get_db_connection')
+def test_categories_500(mock_conn, client):
+    mock_conn.side_effect = DBConnectionException('Awful error')
+    result = client.get("/api/categories")
+    assert result.status_code == 500
+    assert result.json() == {'detail': 'Awful error'}
 
 
 @pytest.mark.describe("Routes")
@@ -166,3 +176,5 @@ def test_product_error_integration(client):
     assert result.json() == {
         "detail": "No instance of product was found in the database with id 88."
     }
+
+

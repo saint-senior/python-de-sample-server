@@ -127,8 +127,12 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
         conn = get_db_connection()
         result = conn.run(query, **kwargs)
         columns = [c["name"] for c in conn.columns]
+    except DBConnectionException as d:
+        conn = None
+        raise d
     finally:
-        conn.close()
+        if conn:
+            conn.close()
     if result and "id" in result:
         result_sorted = sorted(result, key=lambda r: r["id"])
     else:
