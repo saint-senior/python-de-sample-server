@@ -156,3 +156,13 @@ def test_latest(client):
     assert err.json() == {
         "detail": "No instance of user was found in the database with id 777."
     }
+
+
+@pytest.mark.describe("Integration tests")
+@pytest.mark.it("Error response for missing product")
+def test_product_error_integration(client):
+    result = client.get("/api/products/88")
+    assert result.status_code == 404
+    assert result.json() == {
+        "detail": "No instance of product was found in the database with id 88."
+    }

@@ -57,10 +57,10 @@ def get_categories() -> list[dict]:
             raise ItemNotFoundException("categories")
         return result
     except DBConnectionException as d:
-        raise HTTPException(status_code=500, detail=d)
+        raise HTTPException(status_code=500, detail=str(d))
     except ItemNotFoundException as i:
         logger.info(f"No categories: {i}")
-        raise HTTPException(status_code=404, detail=i)
+        raise HTTPException(status_code=404, detail=str(i))
 
 
 @app.get("/api/products")
@@ -90,10 +90,10 @@ def get_products() -> list[dict]:
             raise ItemNotFoundException("products")
         return result
     except DBConnectionException as d:
-        raise HTTPException(status_code=500, detail=d)
+        raise HTTPException(status_code=500, detail=str(d))
     except ItemNotFoundException as i:
         logger.info(f"No products: {i}")
-        raise HTTPException(status_code=404, detail=i)
+        raise HTTPException(status_code=404, detail=str(i))
 
 
 @app.get("/api/users/{user_id}/average_spend")
@@ -117,7 +117,7 @@ def get_user_average_spend(user_id: int) -> dict:
         query = query_strings["sales_average"]
         sales = process_query(query, user_id=user_id)
         if len(sales) == 0:
-            raise ItemNotFoundException("user", "user_id")
+            raise ItemNotFoundException("user", user_id)
         spends = [s["cost"] for s in sales]
         total = 0
         count = 0
@@ -128,10 +128,10 @@ def get_user_average_spend(user_id: int) -> dict:
     except (KeyError, IndexError):
         return {"user": user_id, "query_error": "User does not exist"}
     except DBConnectionException as d:
-        raise HTTPException(status_code=500, detail=d)
+        raise HTTPException(status_code=500, detail=str(d))
     except ItemNotFoundException as i:
         logger.info(f"No sales for user: {i}")
-        raise HTTPException(status_code=404, detail=i)
+        raise HTTPException(status_code=404, detail=str(i))
 
 
 @app.get("/api/products/{product_id}")
@@ -159,7 +159,7 @@ def get_product(product_id: int) -> dict:
     try:
         res = process_query(query, product_id=product_id)
         if len(res) == 0:
-            raise ItemNotFoundException("product", "product_id")
+            raise ItemNotFoundException("product", product_id)
         if len(res) == 1:
             return res[0]
         else:
@@ -168,10 +168,10 @@ def get_product(product_id: int) -> dict:
                 "error": "Ambiguous result - check database",
             }
     except DBConnectionException as d:
-        raise HTTPException(status_code=500, detail=d)
+        raise HTTPException(status_code=500, detail=str(d))
     except ItemNotFoundException as i:
         logger.info(f"No product: {i}")
-        raise HTTPException(status_code=404, detail=i)
+        raise HTTPException(status_code=404, detail=str(i))
 
 
 @app.get("/api/users")
@@ -206,10 +206,10 @@ def get_users() -> list[dict]:
             raise ItemNotFoundException("users")
         return resp
     except DBConnectionException as d:
-        raise HTTPException(status_code=500, detail=d)
+        raise HTTPException(status_code=500, detail=str(d))
     except ItemNotFoundException as i:
         logger.info(f"No user: {i}")
-        raise HTTPException(status_code=404, detail=i)
+        raise HTTPException(status_code=404, detail=str(i))
 
 
 @app.get("/api/users/{user_id}/sales")
@@ -249,7 +249,7 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
             )
         except DBConnectionException as d:
             logger.info("Connection exception while querying sales")
-            raise HTTPException(status_code=500, detail=d)
+            raise HTTPException(status_code=500, detail=str(d))
 
 
 @app.get("/api/users/{user_id}/sales/latest")
@@ -283,4 +283,4 @@ def get_user_sales_latest(user_id: int):
             return process_query(query, user_id=user_id)
         except DBConnectionException as d:
             logger.info("Connection exception while querying latest sales")
-            raise HTTPException(status_code=500, detail=d)
+            raise HTTPException(status_code=500, detail=str(d))
