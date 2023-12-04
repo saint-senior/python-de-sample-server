@@ -1,6 +1,7 @@
 """Miscellaneous helper functions, classes and custom errors"""
 from pg8000.native import Connection, Error, DatabaseError
 import os
+import sys
 from typing import TypedDict
 import logging
 from src.data.sql import query_strings
@@ -22,12 +23,14 @@ log_levels = {
 log_level = log_levels[os.environ.get("LOG_LEVEL", "debug")]
 
 file_handler = logging.FileHandler(file_loc)
+stream_handler = logging.StreamHandler(sys.stdout)
 logger.setLevel(log_level)
 file_formatter = logging.Formatter(
     "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 )
 file_handler.setFormatter(file_formatter)
 logger.addHandler(file_handler)
+logger.addHandler(stream_handler)
 
 
 # Errors

@@ -44,12 +44,12 @@ def test_categories(client):
 
 @pytest.mark.describe("Routes")
 @pytest.mark.it("/api/categories 500 response")
-@patch('src.api.helpers.get_db_connection')
+@patch("src.api.helpers.get_db_connection")
 def test_categories_500(mock_conn, client):
-    mock_conn.side_effect = DBConnectionException('Awful error')
+    mock_conn.side_effect = DBConnectionException("Awful error")
     result = client.get("/api/categories")
     assert result.status_code == 500
-    assert result.json() == {'detail': 'Awful error'}
+    assert result.json() == {"detail": "Awful error"}
 
 
 @pytest.mark.describe("Routes")
@@ -176,5 +176,3 @@ def test_product_error_integration(client):
     assert result.json() == {
         "detail": "No instance of product was found in the database with id 88."
     }
-
-

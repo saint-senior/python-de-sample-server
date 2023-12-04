@@ -113,25 +113,25 @@ def get_user_average_spend(user_id: int) -> dict:
         {"user": 10, "average_spend": 101.00}
         {"user": 975, "query_error": "User does not exist"}
     """
-    try:
-        query = query_strings["sales_average"]
-        sales = process_query(query, user_id=user_id)
-        if len(sales) == 0:
-            raise ItemNotFoundException("user", user_id)
-        spends = [s["cost"] for s in sales]
-        total = 0
-        count = 0
-        for spend in spends:
-            total += spend
-            count += 1
-        return {"user": user_id, "average_spend": round(total / count, 2)}
-    except (KeyError, IndexError):
-        return {"user": user_id, "query_error": "User does not exist"}
-    except DBConnectionException as d:
-        raise HTTPException(status_code=500, detail=str(d))
-    except ItemNotFoundException as i:
-        logger.info(f"No sales for user: {i}")
-        raise HTTPException(status_code=404, detail=str(i))
+    present = check_user(user_id)
+    if len(present) == 1:
+        try:
+            query = query_strings["sales_average"]
+            sales = process_query(query, user_id=user_id)
+            if len(sales) == 0:
+                raise ItemNotFoundException("user", user_id)
+            spends = [s["cost"] for s in sales]
+            total = 0
+            count = 0
+            for spend in spends:
+                total += spend
+                count += 1
+            return {"user": user_id, "average_spend": round(total / count, 2)}
+        except DBConnectionException as d:
+            raise HTTPException(status_code=500, detail=str(d))
+        except ItemNotFoundException as i:
+            logger.info(f"No sales for user: {i}")
+            raise HTTPException(status_code=404, detail=str(i))
 
 
 @app.get("/api/products/{product_id}")
@@ -226,9 +226,9 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         date_to (str): date in format yyyy-mm-dd
 
     Returns:
-        (Response) Result of query, or
-        (Response) Error response.
-        Examples:
+        (Response) Result of query
+
+        Example:
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
             'Category': 'Movies', 'product_title': 'Awesome',
@@ -237,7 +237,6 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
             'Category': 'Books', 'product_title': 'Wow',
             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
         ]
-        {'user_id': 789, 'query_error': 'User does not exist'}
     """
     present = check_user(user_id)
     if len(present) == 1:
@@ -263,9 +262,9 @@ def get_user_sales_latest(user_id: int):
         user_id (int): valid user identifier
 
     Returns:
-        (Response) Result of query, or
-        (Response) Error response.
-        Examples:
+        (Response) Result of query
+
+        Example:
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
             'category': 'Movies', 'product_title': 'Awesome',
@@ -274,7 +273,6 @@ def get_user_sales_latest(user_id: int):
             'category': 'Books', 'product_title': 'Wow',
             'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
         ]
-        {'user_id': 789, 'query_error': 'User does not exist'}
     """
     present = check_user(user_id)
     if len(present) == 1:
