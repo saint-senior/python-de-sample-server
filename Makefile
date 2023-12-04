@@ -50,7 +50,7 @@ safety:
 
 ## Install flake8
 black:
-	$(call execute_in_env, $(PIP) install black)
+	$(call execute_in_env, $(PIP) install black==22.12.0)
 
 ## Install coverage
 coverage:
