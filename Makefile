@@ -34,8 +34,12 @@ define execute_in_env
 	$(ACTIVATE_ENV) && $1
 endef
 
+## Set up log directory
+logdirs:
+	mkdir -p logs
+
 ## Build the environment requirements
-requirements: create-environment
+requirements: create-environment logdirs
 	$(call execute_in_env, $(PIP) install -r ./requirements.txt)
 
 ################################################################################################################
@@ -86,8 +90,4 @@ run-checks: security-test run-black unit-test check-coverage
 ## Start server
 start-server:
 	$(call execute_in_env, PYTHONPATH=${PYTHONPATH} uvicorn src.api.app:app --reload)
-
-
-
-
 
