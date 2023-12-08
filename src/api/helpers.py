@@ -6,6 +6,7 @@ from typing import TypedDict
 import logging
 from src.data.sql import query_strings
 from fastapi import HTTPException
+from dotenv import dotenv_values
 
 
 # Logging config
@@ -74,7 +75,13 @@ class Params(TypedDict, total=False):
 
 
 # Helper functions
-def get_db_connection() -> Connection:
+
+
+def get_config(path: str = ".env") -> dict:
+    return dotenv_values(path)
+
+
+def get_db_connection(path: str = ".env") -> Connection:
     """Gets a Connection to the database.
 
     Credentials are retrieved from environment variables.
@@ -86,11 +93,12 @@ def get_db_connection() -> Connection:
         DBConnectionException
     """
     try:
-        DB_HOST = os.environ["DB_HOST"]
-        DB_PORT = os.environ["DB_PORT"]
-        DB_USER = os.environ["DB_USER"]
-        DB_PASSWORD = os.environ["DB_PASSWORD"]
-        DB_DB = os.environ["DB_DB"]
+        config = get_config()
+        DB_HOST = config["DB_HOST"]
+        DB_PORT = config["DB_PORT"]
+        DB_USER = config["DB_USER"]
+        DB_PASSWORD = config["DB_PASSWORD"]
+        DB_DB = config["DB_DB"]
         return Connection(
             host=DB_HOST,
             user=DB_USER,

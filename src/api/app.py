@@ -11,7 +11,6 @@ Then navigate to localhost:8000/docs to see the OpenAPI documentation,
 or navigate to localhost:8000/api/<route> to see an API request result.
 """
 from src.data.sql import query_strings
-from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from pg8000.native import Error
 from src.api.helpers import (
@@ -22,8 +21,6 @@ from src.api.helpers import (
     check_user,
 )
 
-
-load_dotenv()
 
 PORT = 8000
 
