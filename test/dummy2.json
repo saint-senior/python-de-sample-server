@@ -1,0 +1,22 @@
+{
+    "dummy2": [
+        {
+            "id" : 2,
+            "buyerId" : 6,
+            "productId" : 1,
+            "transaction_ts" : "2022-12-31T18:00:23.660Z"
+        },
+        {
+            "id" : 3,
+            "buyerId" : 1,
+            "productId" : 7,
+            "transaction_ts" : "2022-11-18T19:12:27.413Z"
+        },
+        {
+            "id" : 4,
+            "buyerId" : 9,
+            "productId" : 8,
+            "transaction_ts" : "2022-10-23T22:23:54.615Z"
+        }
+    ]
+}

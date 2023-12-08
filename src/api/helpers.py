@@ -1,5 +1,5 @@
 """Miscellaneous helper functions, classes and custom errors"""
-from pg8000.native import Connection, Error, DatabaseError
+from pg8000.native import Connection, Error, DatabaseError, identifier
 import os
 import sys
 from typing import TypedDict
@@ -124,7 +124,7 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
         ]
 
     Raises:
-        RuntimeError
+        DBConnectionException, InterfaceError, DatabaseError
     """
     try:
         conn = get_db_connection()
@@ -156,3 +156,35 @@ def check_user(user_id: int) -> list[int]:
     except ItemNotFoundException as i:
         logger.info(f"No user: {i}")
         raise HTTPException(status_code=404, detail=str(i))
+
+
+def process_ddl(command: str, **kwargs: dict) -> str:
+    """Gets a connection, executes a DDL command, closes connection.
+
+    Pass in a valid query string and any query parameters.
+
+    Args:
+        query: a valid parameterised SQL command.
+
+    Keyword Arguments:
+        kwargs: a tuple of SQL parameters e.g. table=users
+
+    Returns:
+        a string response
+
+    Raises:
+        DBConnectionException
+    """
+    try:
+        conn = get_db_connection()
+        result = conn.run(command, **kwargs)
+    except DBConnectionException as d:
+        conn = None
+        raise d
+    except Error as e:
+        logger.info("Postgres query error")
+        raise e
+    finally:
+        if conn:
+            conn.close()
+    return result

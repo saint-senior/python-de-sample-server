@@ -13,6 +13,7 @@ or navigate to localhost:8000/api/<route> to see an API request result.
 from src.data.sql import query_strings
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from pg8000.native import Error
 from src.api.helpers import (
     process_query,
     logger,
@@ -56,7 +57,7 @@ def get_categories() -> list[dict]:
         if len(result) == 0:
             raise ItemNotFoundException("categories")
         return result
-    except DBConnectionException as d:
+    except (DBConnectionException, Error) as d:
         raise HTTPException(status_code=500, detail=str(d))
     except ItemNotFoundException as i:
         logger.info(f"No categories: {i}")

@@ -22,7 +22,7 @@ To run the API locally, you will need a file of environment variables that is no
     ```bash
     make start-server
     ```
-1. Navigate to `localhost:8000/docs/` to view the API documentation page.
+1. In your browser, navigate to `localhost:8000/docs/` to view the API documentation page.
 1. Then you can navigate to the endpoint of your choice, e.g. `localhost:8000/api/categories`.
 
 API logs are available in `logs/app.log`.
