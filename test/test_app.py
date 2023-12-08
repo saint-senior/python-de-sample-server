@@ -27,7 +27,7 @@ def dummy_process(query, **kwargs):
         return products_results
     elif query == query_strings["product"]:
         ((key, param),) = kwargs.items()
-        result = [p for p in products_results if p["id"] == int(param)]
+        result = [p for p in products_results if p["product_id"] == int(param)]
         assert len(result) == 1
         return result
     elif query == query_strings["users"]:
@@ -85,7 +85,7 @@ def test_users(client):
 def test_get_user_average_calculates_average_one_purchase(client):
     patch_return = single_sale
     with patch("src.api.app.process_query", return_value=patch_return) as mock_process:
-        expected = {"user": 10, "average_spend": 101.00}
+        expected = {"user_id": 10, "average_spend": 101.00}
         expected_query = query_strings["sales_average"]
         result = client.get("/api/users/10/average_spend")
         mock_process.assert_called_once_with(expected_query, user_id=10)
@@ -97,7 +97,7 @@ def test_get_user_average_calculates_average_one_purchase(client):
 def test_get_user_average_correctly_calculates_average(client):
     patch_return = multiple_sales
     with patch("src.api.app.process_query", return_value=patch_return):
-        expected = {"user": 10, "average_spend": 95.67}
+        expected = {"user_id": 10, "average_spend": 95.67}
         result = client.get("/api/users/10/average_spend")
         assert result.json() == expected
 
@@ -160,7 +160,7 @@ def test_latest(client):
     result_list = result.json()
     assert len(result_list) == 5
     assert result_list[0]["transaction_ts"] == "2023-01-23T10:08:26.341000"
-    assert result_list[4]["product_title"] == "Refined Steel Sausages"
+    assert result_list[4]["product_title"] == "Elegant Plastic Mouse"
     err = client.get("/api/users/777/sales/latest")
     assert err.status_code == 404
     assert err.json() == {

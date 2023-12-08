@@ -3,12 +3,9 @@ from unittest.mock import patch
 from src.api.helpers import get_db_connection, process_query, DBConnectionException
 from data import (
     sample_data,
-    categories_result,
     sample_headers,
     sample_result,
-    products_expected,
 )
-from src.data.sql import query_strings
 
 
 @pytest.fixture

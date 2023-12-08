@@ -39,12 +39,12 @@ def get_categories() -> list[dict]:
         Example:
         [
             {
-                "id": 1,
-                "name": "Baby"
+                "category_id": 1,
+                "category_name": "Baby"
             },
             {
-                "id": 2,
-                "name": "Movies"
+                "category_id": 2,
+                "category_name": "Movies"
             }
         ]
     """
@@ -73,10 +73,10 @@ def get_products() -> list[dict]:
         Example:
         [
             {
-                "id": 5,
+                "product_id": 5,
                 "title": "Car",
                 "description": "Nice",
-                "cost": 101.00,
+                "product_cost": 101.00,
                 "category": "Movies"
             }
         ]
@@ -108,8 +108,8 @@ def get_user_average_spend(user_id: int) -> dict:
     Returns:
         Result of query.
         Examples:
-        {"user": 10, "average_spend": 101.00}
-        {"user": 975, "query_error": "User does not exist"}
+        {"user_id": 10, "average_spend": 101.00}
+        {"user_id": 975, "query_error": "User does not exist"}
     """
     present = check_user(user_id)
     if len(present) == 1:
@@ -124,7 +124,7 @@ def get_user_average_spend(user_id: int) -> dict:
             for spend in spends:
                 total += spend
                 count += 1
-            return {"user": user_id, "average_spend": round(total / count, 2)}
+            return {"user_id": user_id, "average_spend": round(total / count, 2)}
         except DBConnectionException as d:
             raise HTTPException(status_code=500, detail=str(d))
         except ItemNotFoundException as i:
@@ -146,10 +146,10 @@ def get_product(product_id: int) -> dict:
 
         Example:
         {
-            "id": 5,
+            "product_id": 5,
             "title": "Car",
             "description": "Nice",
-            "cost": 101.00,
+            "product_cost": 101.00,
             "category": "Movies"
         }
     """
@@ -186,12 +186,12 @@ def get_users() -> list[dict]:
         Example:
         [
             {
-                "id": 1,
+                "user_id": 1,
                 "first_name": "John",
                 "last_name": "Smith"
             },
             {
-                "id": 2,
+                "user_id": 2,
                 "first_name": "Jane",
                 "last_name": "Jones"
             }

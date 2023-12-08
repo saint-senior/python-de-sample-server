@@ -4,42 +4,42 @@ categories_result = [{"id": 1, "name": "Baby"}, {"id": 2, "name": "Movies"}]
 
 products_results = [
     {
-        "id": 5,
+        "product_id": 5,
         "title": "Car",
         "description": "Nice",
-        "cost": 101.00,
+        "product_cost": 101.00,
         "category": "Movies",
     },
     {
-        "id": 7,
+        "product_id": 7,
         "title": "Sausages",
         "description": "Tasty",
-        "cost": 978.00,
+        "product_cost": 978.00,
         "category": "Baby",
     },
 ]
 
 products_expected = [
     {
-        "id": 5,
+        "product_id": 5,
         "title": "Car",
         "description": "Nice",
-        "cost": 101.00,
+        "product_cost": 101.00,
         "category": "Movies",
     },
     {
-        "id": 7,
+        "product_id": 7,
         "title": "Sausages",
         "description": "Tasty",
-        "cost": 978.00,
+        "product_cost": 978.00,
         "category": "Baby",
     },
 ]
 
 users_results = [
-    {"id": 5, "first_name": "Afton", "last_name": "Hauck"},
-    {"id": 3, "first_name": "Marcelino", "last_name": "Bergnaum"},
-    {"id": 7, "first_name": "John", "last_name": "Smith"},
+    {"user_id": 5, "first_name": "Afton", "last_name": "Hauck"},
+    {"user_id": 3, "first_name": "Marcelino", "last_name": "Bergnaum"},
+    {"user_id": 7, "first_name": "John", "last_name": "Smith"},
 ]
 
 
@@ -55,12 +55,12 @@ sample_result = [
 ]
 
 
-single_sale = [{"id": 1, "productId": 1, "cost": 101.0, "user": "10"}]
+single_sale = [{"sale_id": 1, "product_id": 1, "cost": 101.0, "user": "10"}]
 
 multiple_sales = [
-    {"id": 1, "productId": 1, "cost": 125.0, "user": "10"},
-    {"id": 1, "productId": 1, "cost": 65.0, "user": "10"},
-    {"id": 1, "productId": 1, "cost": 97.0, "user": "10"},
+    {"sale_id": 1, "product_id": 1, "cost": 125.0, "user": "10"},
+    {"sale_id": 1, "product_id": 1, "cost": 65.0, "user": "10"},
+    {"sale_id": 1, "product_id": 1, "cost": 97.0, "user": "10"},
 ]
 
 user_sales_results = [

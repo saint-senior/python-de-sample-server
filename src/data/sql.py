@@ -1,64 +1,64 @@
 """Contains SQL queries for routes."""
 sales_average_sql = """select
-    s.id,
-    s."productId",
-    p.cost,
-    u.id as user
+    s.sales_id,
+    s.product_id,
+    p.product_cost as cost,
+    u.user_id as user
 from sales s
-inner join products p on s."productId" = p.id
-inner join users u on s."buyerId" = u.id
+inner join products p on s.product_id = p.product_id
+inner join users u on s.buyer_id = u.user_id
 where u.id = :user_id;"""
 
 products_sql = """select
-p.id,
+p.product_id,
 p.title,
 p.description,
-p.cost,
-c.name as category
+p.product_cost,
+c.category_name as category
 from products p
-inner join categories c on p."categoryId" = c.id;"""
+inner join categories c on p.category_id = c.category_id;"""
 
 product_id_sql = """select
-p.id,
+p.product_id,
 p.title,
 p.description,
-p.cost,
-c.name as category
+p.product_cost,
+c.category_name as category
 from products p
-inner join categories c on p."categoryId" = c.id
-where p.id = :product_id;"""
+inner join categories c on p.category_id = c.category_id
+where p.product_id = :product_id;"""
 
-users_sql = """select id, first_name, last_name from users
-order by id;"""
+users_sql = """select user_id, first_name, last_name from users
+order by user_id;"""
 
 user_sales_sql = """select
-s."buyerId" as user_id,
-s.id as sales_id,
-s."productId" as product_id,
+s.buyer_id as user_id,
+s.sales_id as sales_id,
+s.product_id as product_id,
 s.transaction_ts,
 p.title as product_title,
-p.cost as cost,
-c.name as category
+p.product_cost as cost,
+c.category_name as category
 from sales s
-inner join products p on s."productId" = p.id
-inner join categories c on p."categoryId" = c.id
-where s."buyerId" = :user_id and transaction_ts > :date_from
+inner join products p on s.product_id = p.product_id
+inner join categories c on p.category_id = c.category_id
+where s.buyer_id = :user_id and transaction_ts > :date_from
 and transaction_ts < :date_to
 order by transaction_ts;
 """
 
 latest_sales_sql = """select
-s."buyerId" as user_id,
-s.id as sales_id,
-s."productId" as product_id,
+s.buyer_id as user_id,
+s.sales_id as sales_id,
+s.product_id as product_id,
 s.transaction_ts,
 p.title as product_title,
-p.cost as cost,
-c.name as category
+p.product_cost as cost,
+c.category_name as category
 from sales s
-inner join products p on s."productId" = p.id
-inner join categories c on p."categoryId" = c.id
-where s."buyerId" = :user_id
+inner join products p on s.product_id = p.product_id
+inner join categories c on p.category_id = c.category_id
+where s.buyer_id = :user_id
 order by transaction_ts desc limit 5;
 """
 

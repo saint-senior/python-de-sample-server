@@ -81,7 +81,7 @@ def get_config(path: str = ".env") -> dict:
     return dotenv_values(path)
 
 
-def get_db_connection(path: str = ".env") -> Connection:
+def get_db_connection() -> Connection:
     """Gets a Connection to the database.
 
     Credentials are retrieved from environment variables.
@@ -144,17 +144,13 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
     finally:
         if conn:
             conn.close()
-    if result and "id" in result:
-        result_sorted = sorted(result, key=lambda r: r["id"])
-    else:
-        result_sorted = result
-    return [dict(zip(columns, r)) for r in result_sorted]
+    return [dict(zip(columns, r)) for r in result]
 
 
 def check_user(user_id: int) -> list[int]:
     try:
         check_users = process_query(query_strings["users"])
-        present = [v for c in check_users if (v := c["id"]) == user_id]
+        present = [v for c in check_users if (v := c["user_id"]) == user_id]
         if len(present) == 0:
             raise ItemNotFoundException("user", user_id)
         return present
@@ -164,35 +160,3 @@ def check_user(user_id: int) -> list[int]:
     except ItemNotFoundException as i:
         logger.info(f"No user: {i}")
         raise HTTPException(status_code=404, detail=str(i))
-
-
-def process_ddl(command: str, **kwargs: dict) -> str:
-    """Gets a connection, executes a DDL command, closes connection.
-
-    Pass in a valid query string and any query parameters.
-
-    Args:
-        query: a valid parameterised SQL command.
-
-    Keyword Arguments:
-        kwargs: a tuple of SQL parameters e.g. table=users
-
-    Returns:
-        a string response
-
-    Raises:
-        DBConnectionException
-    """
-    try:
-        conn = get_db_connection()
-        result = conn.run(command, **kwargs)
-    except DBConnectionException as d:
-        conn = None
-        raise d
-    except Error as e:
-        logger.info("Postgres query error")
-        raise e
-    finally:
-        if conn:
-            conn.close()
-    return result
