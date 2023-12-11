@@ -1,5 +1,5 @@
 """Miscellaneous helper functions, classes and custom errors"""
-from pg8000.native import Connection, Error, DatabaseError, identifier
+from pg8000.native import Connection, Error, DatabaseError, InterfaceError
 import os
 import sys
 from typing import TypedDict
@@ -106,9 +106,9 @@ def get_db_connection() -> Connection:
             password=DB_PASSWORD,
             database=DB_DB,
         )
-    except (Error, DatabaseError) as e:
+    except InterfaceError as e:
         logger.error(f"Failed to connect to database: {e}")
-        raise DBConnectionException(e)
+        raise DBConnectionException("Failed to connect to database")
 
 
 def process_query(query: str, **kwargs: Params) -> list[dict]:
@@ -143,6 +143,12 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
         raise HTTPException(
             status_code=500,
             detail=f"There was an error connecting to the database: {d}",
+        )
+    except DatabaseError as db:
+        err = db.args[0]
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database Error, code {err['C']}, message {err['M']}",
         )
     finally:
         if conn:

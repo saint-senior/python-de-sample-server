@@ -7,7 +7,7 @@ sales_average_sql = """select
 from sales s
 inner join products p on s.product_id = p.product_id
 inner join users u on s.buyer_id = u.user_id
-where u.id = :user_id;"""
+where u.user_id = :user_id;"""
 
 products_sql = """select
 p.product_id,
