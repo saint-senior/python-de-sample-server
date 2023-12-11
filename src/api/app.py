@@ -59,6 +59,12 @@ def get_categories() -> list[dict]:
     except ItemNotFoundException as i:
         logger.info(f"No categories: {i}")
         raise HTTPException(status_code=404, detail=str(i))
+    except HTTPException as e:
+        logger.info(f"Connection exception in /categories endpoint: {e.detail}")
+        raise HTTPException(status_code=500, detail=str(e.detail))
+    except Exception as e:
+        logger.info(f"Unexpected exception in /categories endpoint: {e}")
+        raise e
 
 
 @app.get("/api/products")
@@ -92,6 +98,9 @@ def get_products() -> list[dict]:
     except ItemNotFoundException as i:
         logger.info(f"No products: {i}")
         raise HTTPException(status_code=404, detail=str(i))
+    except Exception as e:
+        logger.info(f"Unexpected exception in /products endpoint: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/users/{user_id}/average_spend")
@@ -130,6 +139,9 @@ def get_user_average_spend(user_id: int) -> dict:
         except ItemNotFoundException as i:
             logger.info(f"No sales for user: {i}")
             raise HTTPException(status_code=404, detail=str(i))
+        except Exception as e:
+            logger.info(f"Unexpected exception in /users/average_spend endpoint: {e}")
+            raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/products/{product_id}")
@@ -170,6 +182,9 @@ def get_product(product_id: int) -> dict:
     except ItemNotFoundException as i:
         logger.info(f"No product: {i}")
         raise HTTPException(status_code=404, detail=str(i))
+    except Exception as e:
+        logger.info(f"Unexpected exception in /products/id endpoint: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/users")
@@ -208,6 +223,9 @@ def get_users() -> list[dict]:
     except ItemNotFoundException as i:
         logger.info(f"No user: {i}")
         raise HTTPException(status_code=404, detail=str(i))
+    except Exception as e:
+        logger.info(f"Unexpected exception in /users endpoint: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/users/{user_id}/sales")
@@ -247,6 +265,9 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         except DBConnectionException as d:
             logger.info("Connection exception while querying sales")
             raise HTTPException(status_code=500, detail=str(d))
+        except Exception as e:
+            logger.info(f"Unexpected exception in /users/id/sales endpoint: {e}")
+            raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.get("/api/users/{user_id}/sales/latest")
@@ -280,3 +301,6 @@ def get_user_sales_latest(user_id: int):
         except DBConnectionException as d:
             logger.info("Connection exception while querying latest sales")
             raise HTTPException(status_code=500, detail=str(d))
+        except Exception as e:
+            logger.info(f"Unexpected exception in /sales/latest endpoint: {e}")
+            raise HTTPException(status_code=500, detail=str(e))

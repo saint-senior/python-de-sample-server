@@ -140,7 +140,10 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
         columns = [c["name"] for c in conn.columns]
     except DBConnectionException as d:
         conn = None
-        raise d
+        raise HTTPException(
+            status_code=500,
+            detail=f"There was an error connecting to the database: {d}",
+        )
     finally:
         if conn:
             conn.close()

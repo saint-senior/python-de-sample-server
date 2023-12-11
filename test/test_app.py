@@ -49,7 +49,9 @@ def test_categories_500(mock_conn, client):
     mock_conn.side_effect = DBConnectionException("Awful error")
     result = client.get("/api/categories")
     assert result.status_code == 500
-    assert result.json() == {"detail": "Awful error"}
+    assert result.json() == {
+        "detail": "There was an error connecting to the database: Awful error"
+    }
 
 
 @pytest.mark.describe("Routes")
