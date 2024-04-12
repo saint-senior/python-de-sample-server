@@ -6,12 +6,12 @@
 
 PROJECT_NAME = de-sample-server
 REGION = eu-west-2
-PYTHON_INTERPRETER = python
+PYTHON_INTERPRETER = python3
 WD=$(shell pwd)
 PYTHONPATH=${WD}
 SHELL := /bin/bash
 PROFILE = default
-PIP:=pip
+PIP:=pip3
 
 ## Create python interpreter environment.
 create-environment:
@@ -52,7 +52,7 @@ bandit:
 safety:
 	$(call execute_in_env, $(PIP) install safety)
 
-## Install flake8
+## Install black
 black:
 	$(call execute_in_env, $(PIP) install black==22.12.0)
 
@@ -70,7 +70,7 @@ security-test:
 	$(call execute_in_env, safety check -r ./requirements.txt)
 	$(call execute_in_env, bandit -lll */*.py *c/*.py)
 
-## Run the flake8 code check
+## Run the black code check
 run-black:
 	$(call execute_in_env, black src test)
 
@@ -89,5 +89,5 @@ run-checks: security-test run-black unit-test check-coverage
 
 ## Start server
 start-server:
-	$(call execute_in_env, PYTHONPATH=${PYTHONPATH} uvicorn src.api.app:app --reload)
+	$(call execute_in_env, PYTHONPATH=${PYTHONPATH} uvicorn src.api.app:app --reload --host 0.0.0.0)
 
