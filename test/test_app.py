@@ -119,7 +119,7 @@ def test_user_sales(mock_check, client):
             "product_id": 9,
             "transaction_ts": "2022-10-06T11:34:50.096Z",
             "product_title": "Bespoke Wooden Bike",
-            "cost": 393.000000000000000000000000000000,
+            "product_cost": 393.000000000000000000000000000000,
             "category": "Garden",
         }
         assert len(result_list) == 2

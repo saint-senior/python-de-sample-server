@@ -248,10 +248,10 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
             'Category': 'Movies', 'product_title': 'Awesome',
-            'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
+            'transaction_ts': '2023-01-23 12:17:01.181', 'product_ost': 19:52},
             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
             'Category': 'Books', 'product_title': 'Wow',
-            'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
+            'transaction_ts': '2023-01-02 01:17:01.181', 'product_cost': 7.47}
         ]
     """
     present = check_user(user_id)

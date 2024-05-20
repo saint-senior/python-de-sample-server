@@ -70,7 +70,7 @@ user_sales_results = [
         "product_id": 5,
         "transaction_ts": "2022-10-02T23:31:41.853Z",
         "product_title": "Bespoke Frozen Salad",
-        "cost": 488.000000000000000000000000000000,
+        "product_cost": 488.000000000000000000000000000000,
         "category": "Clothing",
     },
     {
@@ -79,7 +79,7 @@ user_sales_results = [
         "product_id": 9,
         "transaction_ts": "2022-10-06T11:34:50.096Z",
         "product_title": "Bespoke Wooden Bike",
-        "cost": 393.000000000000000000000000000000,
+        "product_cost": 393.000000000000000000000000000000,
         "category": "Garden",
     },
 ]
