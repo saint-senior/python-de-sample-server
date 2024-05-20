@@ -2,8 +2,10 @@
 sales_average_sql = """select
     s.id,
     s.product_id,
+    s.num_items,
     p.product_cost,
-    u.id as user
+    u.id as user,
+    s.num_items * p.product_cost as sale_value
 from sales s
 inner join products p on s.product_id = p.id
 inner join users u on s.buyer_id = u.id
@@ -35,10 +37,12 @@ user_sales_sql = """select
 s.buyer_id as user_id,
 s.id as sales_id,
 s.product_id as product_id,
+s.num_items as num_items,
 s.transaction_ts,
 p.title as product_title,
 p.product_cost as product_cost,
-c.category_name as category
+c.category_name as category,
+s.num_items * p.product_cost as sale_value
 from sales s
 inner join products p on s.product_id = p.id
 inner join categories c on p.category_id = c.id
@@ -51,10 +55,12 @@ latest_sales_sql = """select
 s.buyer_id as user_id,
 s.id as sales_id,
 s.product_id as product_id,
+s.num_items as num_items,
 s.transaction_ts,
 p.title as product_title,
 p.product_cost as product_cost,
-c.category_name as category
+c.category_name as category,
+s.num_items * p.product_cost as sale_value
 from sales s
 inner join products p on s.product_id = p.id
 inner join categories c on p.category_id = c.id

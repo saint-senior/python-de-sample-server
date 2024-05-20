@@ -87,7 +87,7 @@ def test_users(client):
 def test_get_user_average_calculates_average_one_purchase(client):
     patch_return = single_sale
     with patch("src.api.app.process_query", return_value=patch_return) as mock_process:
-        expected = {"user_id": 10, "average_spend": 101.00}
+        expected = {"user_id": 10, "average_spend": 202.00}
         expected_query = query_strings["sales_average"]
         result = client.get("/api/users/10/average_spend")
         mock_process.assert_called_once_with(expected_query, user_id=10)
@@ -99,7 +99,7 @@ def test_get_user_average_calculates_average_one_purchase(client):
 def test_get_user_average_correctly_calculates_average(client):
     patch_return = multiple_sales
     with patch("src.api.app.process_query", return_value=patch_return):
-        expected = {"user_id": 10, "average_spend": 95.67}
+        expected = {"user_id": 10, "average_spend": 118.0}
         result = client.get("/api/users/10/average_spend")
         assert result.json() == expected
 
@@ -121,6 +121,7 @@ def test_user_sales(mock_check, client):
             "product_title": "Bespoke Wooden Bike",
             "product_cost": 393.000000000000000000000000000000,
             "category": "Garden",
+            "num_items": 1,
         }
         assert len(result_list) == 2
         assert result_list[1] == expected

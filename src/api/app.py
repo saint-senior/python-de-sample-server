@@ -127,7 +127,7 @@ def get_user_average_spend(user_id: int) -> dict:
             sales = process_query(query, user_id=user_id)
             if len(sales) == 0:
                 raise ItemNotFoundException("user", user_id)
-            spends = [s["product_cost"] for s in sales]
+            spends = [s["sale_value"] for s in sales]
             total = 0
             count = 0
             for spend in spends:
@@ -248,10 +248,10 @@ def get_user_sales(user_id: int, date_from: str, date_to: str):
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
             'Category': 'Movies', 'product_title': 'Awesome',
-            'transaction_ts': '2023-01-23 12:17:01.181', 'product_ost': 19:52},
+            'transaction_ts': '2023-01-23 12:17:01.181', 'product_cost': 19:52, 'num_items':2},
             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
             'Category': 'Books', 'product_title': 'Wow',
-            'transaction_ts': '2023-01-02 01:17:01.181', 'product_cost': 7.47}
+            'transaction_ts': '2023-01-02 01:17:01.181', 'product_cost': 7.47,, 'num_items':1}
         ]
     """
     present = check_user(user_id)
@@ -287,10 +287,10 @@ def get_user_sales_latest(user_id: int):
         [
             {'user_id': 5, 'sales_id': 14, 'product_id': 14,
             'category': 'Movies', 'product_title': 'Awesome',
-            'transaction_ts': '2023-01-23 12:17:01.181', 'Cost': 19:52},
+            'transaction_ts': '2023-01-23 12:17:01.181', 'product_cost': 19:52, 'num_items':2},
             {'user_id': 5, 'sales_id': 272, 'product_id': 3,
             'category': 'Books', 'product_title': 'Wow',
-            'transaction_ts': '2023-01-02 01:17:01.181', 'Cost': 7.47}
+            'transaction_ts': '2023-01-02 01:17:01.181', 'product_cost': 7.47, 'num_items':2}
         ]
     """
     present = check_user(user_id)

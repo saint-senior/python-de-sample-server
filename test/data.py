@@ -55,12 +55,38 @@ sample_result = [
 ]
 
 
-single_sale = [{"sale_id": 1, "product_id": 1, "product_cost": 101.0, "user": "10"}]
+single_sale = [
+    {
+        "sale_id": 1,
+        "product_id": 1,
+        "product_cost": 101.0,
+        "user": "10",
+        "sale_value": 202.0,
+    }
+]
 
 multiple_sales = [
-    {"sale_id": 1, "product_id": 1, "product_cost": 125.0, "user": "10"},
-    {"sale_id": 1, "product_id": 1, "product_cost": 65.0, "user": "10"},
-    {"sale_id": 1, "product_id": 1, "product_cost": 97.0, "user": "10"},
+    {
+        "sale_id": 1,
+        "product_id": 10,
+        "product_cost": 125.0,
+        "user": "10",
+        "sale_value": 125.0,
+    },
+    {
+        "sale_id": 2,
+        "product_id": 9,
+        "product_cost": 65.0,
+        "user": "10",
+        "sale_value": 130.0,
+    },
+    {
+        "sale_id": 3,
+        "product_id": 8,
+        "product_cost": 99.0,
+        "user": "10",
+        "sale_value": 99.0,
+    },
 ]
 
 user_sales_results = [
@@ -72,6 +98,7 @@ user_sales_results = [
         "product_title": "Bespoke Frozen Salad",
         "product_cost": 488.000000000000000000000000000000,
         "category": "Clothing",
+        "num_items": 2,
     },
     {
         "user_id": 7,
@@ -81,5 +108,6 @@ user_sales_results = [
         "product_title": "Bespoke Wooden Bike",
         "product_cost": 393.000000000000000000000000000000,
         "category": "Garden",
+        "num_items": 1,
     },
 ]
