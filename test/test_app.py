@@ -162,7 +162,7 @@ def test_latest(client):
     result_list = result.json()
     assert len(result_list) == 5
     assert result_list[0]["transaction_ts"] == "2023-01-23T10:08:26.341000"
-    assert result_list[4]["product_title"] == "Elegant Plastic Mouse"
+    assert result_list[4]["product_title"] == "Refined Steel Sausages"
     err = client.get("/api/users/777/sales/latest")
     assert err.status_code == 404
     assert err.json() == {

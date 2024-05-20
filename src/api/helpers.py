@@ -159,7 +159,7 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
 def check_user(user_id: int) -> list[int]:
     try:
         check_users = process_query(query_strings["users"])
-        present = [v for c in check_users if (v := c["user_id"]) == user_id]
+        present = [v for c in check_users if (v := c["id"]) == user_id]
         if len(present) == 0:
             raise ItemNotFoundException("user", user_id)
         return present
