@@ -55,12 +55,12 @@ sample_result = [
 ]
 
 
-single_sale = [{"sale_id": 1, "product_id": 1, "cost": 101.0, "user": "10"}]
+single_sale = [{"sale_id": 1, "product_id": 1, "product_cost": 101.0, "user": "10"}]
 
 multiple_sales = [
-    {"sale_id": 1, "product_id": 1, "cost": 125.0, "user": "10"},
-    {"sale_id": 1, "product_id": 1, "cost": 65.0, "user": "10"},
-    {"sale_id": 1, "product_id": 1, "cost": 97.0, "user": "10"},
+    {"sale_id": 1, "product_id": 1, "product_cost": 125.0, "user": "10"},
+    {"sale_id": 1, "product_id": 1, "product_cost": 65.0, "user": "10"},
+    {"sale_id": 1, "product_id": 1, "product_cost": 97.0, "user": "10"},
 ]
 
 user_sales_results = [
