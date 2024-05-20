@@ -127,7 +127,7 @@ def get_user_average_spend(user_id: int) -> dict:
             sales = process_query(query, user_id=user_id)
             if len(sales) == 0:
                 raise ItemNotFoundException("user", user_id)
-            spends = [s["sale_value"] for s in sales]
+            spends = [s["sale_value"] for s in sales if s["sale_value"]]
             total = 0
             count = 0
             for spend in spends:
