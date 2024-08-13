@@ -1,4 +1,5 @@
 """Data for test cases."""
+
 categories_result = [{"id": 1, "name": "Baby"}, {"id": 2, "name": "Movies"}]
 
 

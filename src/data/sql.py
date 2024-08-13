@@ -1,4 +1,5 @@
 """Contains SQL queries for routes."""
+
 sales_average_sql = """select
     s.id,
     s.product_id,

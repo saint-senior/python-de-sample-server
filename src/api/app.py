@@ -1,7 +1,7 @@
 """Defines the entrypoint and functionality for the API routes.
 
 The API server is started by running this file directly
-from Python. 
+from Python.
 
 Run:
     make start-server
@@ -10,6 +10,7 @@ from the root directory.
 Then navigate to localhost:8000/docs to see the OpenAPI documentation,
 or navigate to localhost:8000/api/<route> to see an API request result.
 """
+
 from src.data.sql import query_strings
 from fastapi import FastAPI, HTTPException
 from pg8000.native import Error
