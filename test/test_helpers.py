@@ -33,32 +33,20 @@ def db_data_params(query, **params):
     return []
 
 
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Creates DB connection")
 @patch("src.api.helpers.Connection", autospec=True)
-def test_get_db_connection(mock_conn, mock_config):
+def test_get_db_connection_creates_db_connection(mock_conn, mock_config):
     get_db_connection()
     mock_conn.assert_called_with(
         host="abc", user="def", port="5432", password="password", database="db"
     )
 
 
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Raises DB connection error")
-def test_db_error(mock_config):
+def test_get_db_connection_raises_db_error(mock_config):
     with pytest.raises(DBConnectionException):
         get_db_connection()
 
 
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("DB Connection logs successful connection")
-def test_db_connection_log():
-    pass
-
-
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Query processor returns correctly formatted dict")
-def test_process_query():
+def test_process_query_returns_correctly_formatted_dict():
     with patch("src.api.helpers.get_db_connection") as mock_conn:
         mock_conn().run.side_effect = db_data
         mock_conn().columns = sample_headers
@@ -66,9 +54,7 @@ def test_process_query():
         assert result == sample_result
 
 
-@pytest.mark.describe("Helpers")
-@pytest.mark.it("Query processor uses parameters")
-def test_query_parameters(mock_config):
+def test_query_parameters_uses_params(mock_config):
     with patch("src.api.helpers.Connection", autospec=True) as mock_conn:
         mock_conn().columns = sample_headers
         mock_conn().run.side_effect = db_data_params

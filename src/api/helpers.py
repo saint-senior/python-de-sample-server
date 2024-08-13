@@ -1,5 +1,6 @@
 """Miscellaneous helper functions, classes and custom errors"""
-from pg8000.native import Connection, Error, DatabaseError, InterfaceError
+
+from pg8000.native import Connection, DatabaseError, InterfaceError
 import os
 import sys
 from typing import TypedDict
@@ -134,6 +135,7 @@ def process_query(query: str, **kwargs: Params) -> list[dict]:
     Raises:
         DBConnectionException, InterfaceError, DatabaseError
     """
+    conn = None
     try:
         conn = get_db_connection()
         result = conn.run(query, **kwargs)
