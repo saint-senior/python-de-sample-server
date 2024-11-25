@@ -4,7 +4,7 @@ This API concerns sales of highly desirable merch from the coffers of Northcoder
 
 To run the API locally, you will need a file of environment variables that is not saved in source control. If you are authorised to view this API, you will have received the relevant file. Then:
 1. Fork and clone the repo.
-1. Ensure that your Python interpreter is Python at least 3.11.x - you may use a tool like `pyenv`. _HINT_: Follow the `pyenv` [installation documentation](https://github.com/pyenv/pyenv?tab=readme-ov-file#installation) **_TO THE LETTER_*, including the [Python build dependencies](https://github.com/pyenv/pyenv?tab=readme-ov-file#d-install-python-build-dependencies).
+1. Ensure that your Python interpreter is Python at least 3.11.x.
 1. In the root of the project, create the run environment with:
     ```bash
     make requirements
